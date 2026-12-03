@@ -55,9 +55,13 @@
 	const NOTE_SLOTS = [[720, 545, -22, 0, 'end'], [830, 630, 0, 28, 'middle'], [920, 630, 0, -26, 'middle'], [1010, 630, 0, 28, 'middle'], [1100, 630, 0, -26, 'middle'], [1190, 630, 0, 28, 'middle']];
 	const shortLabel = (t) => (t.length > 20 ? t.slice(0, 19).trimEnd() + '\u2026' : t);
 
-	function noteLi(id, kicker, label, href, cta, title, meta, image, alt) {
+	const notesBySlug = new Map(notes.map((n) => [n.slug, n]));
+	function noteLi(id, kicker, label, href, cta, title, meta, image, alt, slug) {
 		const li = document.createElement('li');
 		li.dataset.station = id;
+		if (slug) {
+			li.dataset.note = slug;
+		}
 		li.dataset.label = label;
 		if (kicker) {
 			li.dataset.kicker = kicker;
@@ -88,7 +92,7 @@
 	const newest = notes.slice(0, NOTE_STOPS);
 	if (newest.length && noteList) {
 		noteList.replaceChildren(...newest.map((n) => noteLi('note-' + n.slug, [n.when, n.project].filter(Boolean).join(' \u00b7 '),
-			shortLabel(n.label || n.title || n.project || n.whenShort), 'notes/#' + n.slug, 'Open on the notes page', n.title || n.text, n.title ? n.text : '', n.image, n.alt)),
+			shortLabel(n.label || n.title || n.project || n.whenShort), 'notes/#' + n.slug, 'Open on the notes page', n.title || n.text, n.title ? n.text : '', n.image, n.alt, n.slug)),
 		noteLi('all-notes', '', 'All notes', 'notes/', 'Read all notes', 'All notes', 'Every note, newest first.', '', ''));
 		const stops = NOTE_SLOTS.slice(0, newest.length + 1);
 		stops.forEach((slot, i) => {
@@ -118,7 +122,8 @@
 			soon: li.hasAttribute('data-soon'),
 			preview: li.dataset.preview || '',
 			image: li.dataset.image || '',
-			previewAlt: li.dataset.previewAlt || ''
+			previewAlt: li.dataset.previewAlt || '',
+			note: li.dataset.note || ''
 		};
 	}
 
@@ -375,7 +380,6 @@
 		clampCam();
 		drawCam();
 		svg.classList.toggle('is-far', cam.k < 0.62);
-		placePop();
 	}
 
 	function zoomAt(factor, sx, sy) {
@@ -388,155 +392,42 @@
 
 	const toScreen = (x, y) => [x * cam.k + cam.tx, y * cam.k + cam.ty];
 
-	// ---------- popup ----------
-	const pop = document.getElementById('metro-pop');
-	const dock = document.querySelector('.metro-dock');
+	// ---------- station pages ----------
+	// A station opens as a page of its own, and its line comes with it: the route, sampled in screen space, comes off the
+	// map and straightens point by point into a track across the top of the page, unzipping outward from the station you
+	// clicked, while the page fills in behind it. The stations on that line travel to evenly spaced stops on the track.
+	// Back and forward walk every station line by line (the hub's About page first), the marker sliding along the track;
+	// crossing onto another line draws the new line's track in. Closing folds the track back into the map.
+	// The track is a plain SVG path rebuilt each frame from samples read once, so frames do no layout reads.
+	const page = document.getElementById('metro-page');
+	const pageTrack = page.querySelector('.mp-track');
+	const pageStops = page.querySelector('.mp-stops');
+	const pageBody = page.querySelector('.mp-body');
+	const pageScroll = page.querySelector('.mp-scroll');
+	const pageFade = page.querySelectorAll('.mp-bg, .mp-head');
+	const pageChrome = page.querySelectorAll('.mp-bar, .mp-nav');
+	const pageClose = page.querySelector('.mp-close');
+	const pageLine = page.querySelector('.mp-line');
+	const pageCount = page.querySelector('.mp-count');
+	const prevBtn = page.querySelector('.mp-prev');
+	const nextBtn = page.querySelector('.mp-next');
 	const ident = document.querySelector('.metro-ident');
-	const popBody = pop.querySelector('.m-pop-body');
-	let openItem = null;
-	let popAt = [0, 0]; // where the open card sits, for the morph
+	const dock = document.querySelector('.metro-dock');
 
-	// the line's colour with its station shape on it, standing in for the legend
-	function lineKey(line) {
-		const key = document.createElementNS(NS, 'svg');
-		key.setAttribute('class', 'm-line-key m-key--' + line);
-		key.setAttribute('viewBox', '0 0 24 12');
-		key.setAttribute('aria-hidden', 'true');
-		el('path', { d: 'M0 6H24', class: 'k-line' }, key);
-		el('path', { d: glyphPath(SHAPES[line], 12, 6, 8), class: 'k-glyph' }, key);
-		return key;
-	}
-
-	function section(entry, idx) {
-		const sec = document.createElement('div');
-		sec.className = 'm-pop-sec';
-		const kicker = document.createElement('div');
-		kicker.className = 'm-pop-kicker';
-		kicker.append(lineKey(entry.line), LINE_NAMES[entry.line] + (entry.kicker ? ' · ' + entry.kicker : ''));
-		if (entry.soon) {
-			const badge = document.createElement('span');
-			badge.className = 'coming-soon-badge';
-			badge.textContent = 'Coming soon';
-			kicker.append(badge);
-		}
-		const title = document.createElement('h2');
-		title.className = 'm-pop-title';
-		if (idx === 0) {
-			title.id = 'metro-pop-title';
-		}
-		title.textContent = entry.title;
-		sec.append(kicker, title);
-		if (entry.preview || entry.image) {
-			sec.append(previewImg(entry));
-		}
-		if (entry.meta) {
-			const meta = document.createElement('p');
-			meta.className = 'm-pop-meta';
-			meta.textContent = entry.meta;
-			sec.append(meta);
-		}
-		if (entry.link) {
-			const a = entry.link.cloneNode(false);
-			a.removeAttribute('data-cta');
-			a.textContent = entry.cta;
-			sec.append(a);
-		}
-		return sec;
-	}
-
-	// built only when a card opens, so nothing is fetched until then; fixed size so the card never shifts
-	function previewImg(entry) {
-		const img = document.createElement('img');
-		img.className = 'm-pop-img';
-		img.width = 280;
-		img.height = 175;
-		img.decoding = 'async';
-		img.alt = entry.previewAlt;
-		img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-		if (entry.image) {
-			img.classList.add('m-pop-img--note'); // a note's own image, any size: cropped to the card's frame
-			img.src = entry.image;
-			return img;
-		}
-		img.srcset = entry.preview + '-560.webp 2x';
-		img.src = entry.preview + '-280.webp';
-		return img;
-	}
-
-	// the hub's card: name, role, the bio's opening two paragraphs and the contact links, all cloned from the list;
-	// the second is set as a quieter 'Currently' line, with its first word picked out (the words are unchanged)
-	function bioSection() {
-		const sec = document.createElement('div');
-		sec.className = 'm-pop-sec m-pop-bio';
-		const title = document.createElement('h2');
-		title.className = 'm-pop-title';
-		title.id = 'metro-pop-title';
-		title.textContent = bioName;
-		const role = document.createElement('div');
-		role.className = 'm-pop-kicker';
-		role.textContent = bioRole;
-		sec.append(title, role);
-		list.querySelectorAll('.bio-copy p:nth-child(-n+2)').forEach((p, i) => {
-			const copy = p.cloneNode(true);
-			copy.className = i ? 'm-pop-bio-now' : 'm-pop-bio-lede';
-			const first = copy.firstChild;
-			if (i && first && first.nodeType === 3 && first.data.startsWith('Currently')) {
-				const lead = document.createElement('span');
-				lead.textContent = 'Currently';
-				first.data = first.data.slice(9);
-				copy.prepend(lead);
-			}
-			sec.append(copy);
-		});
-		const links = document.createElement('div');
-		links.className = 'm-pop-links';
-		list.querySelectorAll('.home-footer a').forEach((a) => links.append(a.cloneNode(true)));
-		sec.append(links);
-		return sec;
-	}
-
-	// ---------- every card is centred on its shape: the map pans to make room, and a card bigger than the room (or on a dragged map) is held on screen ----------
-	const popRoof = () => ident.getBoundingClientRect().bottom + 8;
-	const popFloor = () => dock.getBoundingClientRect().top - 8;
+	const mix = (a, b, e) => a + (b - a) * e;
+	const f1 = (v) => v.toFixed(1);
 	const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 
-	// the shape's outline as drawn while open (scaled 1.22), around its centre in screen px: [left, top, right, bottom]
-	function shapeBox(item) {
-		const s = item.size * 1.22 * cam.k;
-		if (item.shape === 'square') {
-			return [-0.45 * s, -0.45 * s, 0.45 * s, 0.45 * s];
-		}
-		if (item.shape === 'triangle') {
-			return [-0.55 * s, -0.638 * s, 0.55 * s, 0.319 * s];
-		}
-		const r = item.shape === 'diamond' ? 0.575 * s : s / 2;
-		return [-r, -r, r, r];
-	}
-
-	// ---------- the shape itself becomes the card ----------
-	// A copy of the station's own outline (same fill, same stroke) is drawn on a layer over the map and reshaped every frame.
-	// It grows out from the node's centre, its centre staying on the node's: size, outline (circle, square, triangle or
-	// diamond to the card's rounded rectangle), stroke (thinning into the card's border) and fill (becoming the card's) all
-	// move together on one expo-out curve. Only if the growing box would run off screen is it held inside, so any shift
-	// eases in as it grows. The real card stays see-through under it; its content fades in over the last 100 ms.
-	// Closing: the text fades in 60 ms while the shape starts to collapse back into the node, 220 ms in all.
-	// The layer is a plain SVG path redrawn from the clock, so it works the same in every browser (no CSS d, and a
-	// clip-path would cut a triangle's stroke off). Each frame is arithmetic on values read once at the start: no layout reads.
-	const OPEN_MS = 300;
-	const CLOSE_MS = 220;
-	const SHOW_AT = 200 / OPEN_MS; // the content fades in from 200 ms to 300 ms
-	const HIDE_BY = 60 / CLOSE_MS; // and out in the first 60 ms of a close
-	const SHRINK_AT = 40; // the shape starts back 40 ms into a close
-	// cubic-bezier(0.16, 1, 0.3, 1), an expo-out, tabulated once so a frame only looks it up
-	const EASE = (() => {
+	// cubic-bezier easing, tabulated once so a frame only looks it up
+	function bezier(x1, y1, x2, y2) {
 		const n = 256;
 		const xs = [];
 		const ys = [];
 		for (let i = 0; i <= n; i++) {
 			const t = i / n;
 			const u = 1 - t;
-			xs.push(3 * u * u * t * 0.16 + 3 * u * t * t * 0.3 + t * t * t);
-			ys.push(3 * u * u * t + 3 * u * t * t + t * t * t);
+			xs.push(3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t);
+			ys.push(3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t);
 		}
 		return (x) => {
 			if (x <= 0) {
@@ -551,329 +442,881 @@
 			}
 			return ys[i - 1] + ((ys[i] - ys[i - 1]) * (x - xs[i - 1])) / (xs[i] - xs[i - 1]);
 		};
-	})();
-	const popClose = pop.querySelector('.m-pop-close');
-	const morphSvg = document.createElementNS(NS, 'svg');
-	morphSvg.setAttribute('class', 'm-morph');
-	morphSvg.setAttribute('aria-hidden', 'true');
-	const morphPath = el('path', {}, morphSvg);
-	pop.before(morphSvg);
-	let morph = null; // { item, closing, anims, pan, from, to, w, h, roof, floor }
+	}
+	const SWEEP = bezier(0.7, 0, 0.2, 1); // lifts off slowly, sweeps, settles
+	const GLIDE = bezier(0.16, 1, 0.3, 1); // expo-out, for the marker moving between stops
+	const OPEN_MS = 900;
+	const CLOSE_MS = 700;
+	const UNZIP = 0.3; // how much of the sweep the far ends of the line wait for the clicked station's end
 
-	// Every outline is the same 8 points on a frame (in % of it), with round corners of radius R: a FLIP of the frame from the
-	// shape's box to the card's, while the points slide out to the box's corners and edges and R goes to the card's 12px.
-	// A circle is the box with R at half its size; triangles and diamonds start as their own polygon, with sharp corners.
-	const BOX = [[50, 0], [100, 0], [100, 50], [100, 100], [50, 100], [0, 100], [0, 50], [0, 0]];
-	const POLY = {
-		triangle: [[50, 0], [62.5, 25], [75, 50], [100, 100], [50, 100], [0, 100], [25, 50], [37.5, 25]],
-		diamond: [[50, 0], [75, 25], [100, 50], [75, 75], [50, 100], [25, 75], [0, 50], [25, 25]],
+	// the order pages come in: About, then each line's stations as the list gives them
+	const LINE_ORDER = ['case', 'side', 'write', 'notes'];
+	const lineStops = { hub: [hubItem] };
+	const seq = [{ item: hubItem, line: 'hub' }];
+	LINE_ORDER.forEach((line) => {
+		lineStops[line] = [];
+		list.querySelectorAll('section[data-line="' + line + '"] li[data-station]').forEach((li) => {
+			const item = stationEls.get(li.dataset.station);
+			if (item && !lineStops[line].includes(item)) {
+				lineStops[line].push(item);
+				seq.push({ item, line });
+			}
+		});
+	});
+	const seqIndex = (item, line) => seq.findIndex((s) => s.item === item && s.line === line);
+
+	// the whole line as drawn on the map, dashed stretches included, sampled evenly in world units
+	function fullRoute(line) {
+		const spec = LINES[line];
+		if (!spec.route) {
+			return spec.stubs[0];
+		}
+		const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+		let pts = spec.route.slice();
+		spec.stubs.forEach((s) => {
+			if (same(s[s.length - 1], pts[0])) {
+				pts = s.slice(0, -1).concat(pts);
+			} else if (same(s[0], pts[pts.length - 1])) {
+				pts = pts.concat(s.slice(1));
+			}
+		});
+		return pts;
+	}
+
+	const SAMPLES = 180;
+	const geoCache = {};
+	function lineGeo(line) {
+		if (geoCache[line]) {
+			return geoCache[line];
+		}
+		const pts = line === 'hub' ? [[HUB[0] - 1, HUB[1]], [HUB[0] + 1, HUB[1]]] : fullRoute(line);
+		const probe = el('path', { d: roundedPath(pts, 16), visibility: 'hidden' }, svg);
+		const len = probe.getTotalLength();
+		const xs = new Float32Array(SAMPLES);
+		const ys = new Float32Array(SAMPLES);
+		for (let i = 0; i < SAMPLES; i++) {
+			const q = probe.getPointAtLength((len * i) / (SAMPLES - 1));
+			xs[i] = q.x;
+			ys[i] = q.y;
+		}
+		probe.remove();
+		const stops = lineStops[line];
+		const at = [];
+		stops.forEach((item, k) => {
+			let best = Infinity;
+			let idx = 0;
+			for (let i = 0; i < SAMPLES; i++) {
+				const d = (xs[i] - item.x) ** 2 + (ys[i] - item.y) ** 2;
+				if (d < best) {
+					best = d;
+					idx = i;
+				}
+			}
+			at.push(k ? Math.max(idx, at[k - 1]) : idx);
+		});
+		geoCache[line] = { line, xs, ys, stops, at };
+		return geoCache[line];
+	}
+
+	const trackY = () => (small() ? 72 : 88);
+	const stopXs = (g) => {
+		const n = g.stops.length;
+		const m = small() ? 32 : Math.max(64, vw * 0.07);
+		return g.stops.map((_, i) => (n === 1 ? vw / 2 : m + (i * (vw - 2 * m)) / (n - 1)));
 	};
-	const KAPPA = 0.5523; // a cubic through a right-angled corner this way is a quarter circle
 
-	const mix = (a, b, e) => a + (b - a) * e;
-	const channels = (c) => (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number).concat([1]).slice(0, 4);
-	const mixColour = (a, b, e) => 'rgba(' + a.map((v, i) => (i < 3 ? Math.round(mix(v, b[i], e)) : +mix(v, b[i], e).toFixed(3))).join(',') + ')';
-	const f2 = (v) => v.toFixed(2);
+	// the straight track: every sample's place on it, stations on their stops and the ends run off the page
+	function straightPoints(g, sx) {
+		const N = SAMPLES;
+		const n = sx.length;
+		const gap = n > 1 ? sx[1] - sx[0] : vw / 3;
+		const anchors = [];
+		if (g.at[0] > 0) {
+			anchors.push([0, sx[0] - gap * 0.6]);
+		}
+		g.at.forEach((i, k) => {
+			if (!anchors.length || anchors[anchors.length - 1][0] < i) {
+				anchors.push([i, sx[k]]);
+			}
+		});
+		if (anchors[anchors.length - 1][0] < N - 1) {
+			anchors.push([N - 1, sx[n - 1] + gap * 0.6]);
+		}
+		const out = new Float32Array(N);
+		let a = 0;
+		for (let i = 0; i < N; i++) {
+			while (a < anchors.length - 2 && anchors[a + 1][0] < i) {
+				a++;
+			}
+			const [i0, x0] = anchors[a];
+			const [i1, x1] = anchors[Math.min(a + 1, anchors.length - 1)];
+			out[i] = i1 === i0 ? x0 : mix(x0, x1, clamp((i - i0) / (i1 - i0), 0, 1));
+		}
+		return out;
+	}
 
-	// a closed polygon of the 8 points, its 4 corner points (odd) rounded by up to R, never past their neighbours;
-	// the other 4 (the edges' middles at the end, a diamond's or triangle's tips at the start) stay sharp
-	function roundedPoly(pts, R) {
-		const n = pts.length;
+	// the track's drawing, built once per line: one path and a glyph per station
+	const trackLine = el('path', { class: 'mp-line-path' }, pageTrack);
+	const trackGlyphs = el('g', {}, pageTrack);
+	const trackRing = el('circle', { class: 'mp-ring', r: 0 }, pageTrack);
+	let track = null; // { g, cur, src: [xs, ys] screen, dst: xs, Y, glyphs, delay, e, w0 }
+
+	function glyphSize(item, current, n = track.g.stops.length) {
+		const room = n > 1 ? (vw - (small() ? 64 : 2 * Math.max(64, vw * 0.07))) / (n - 1) : vw;
+		const base = Math.min(small() ? 16 : 20, room * 0.5); // a crowded track on a phone gets smaller stations
+		return base * (Math.min(item.size, 28) / 22) * (current ? 1.45 : 1);
+	}
+
+	// sets up a track for line, its marker on stop cur, coming from the map as it is drawn now
+	function buildTrack(line, cur) {
+		const g = lineGeo(line);
+		const Y = trackY();
+		const sx = stopXs(g);
+		const srcX = new Float32Array(SAMPLES);
+		const srcY = new Float32Array(SAMPLES);
+		for (let i = 0; i < SAMPLES; i++) {
+			srcX[i] = g.xs[i] * cam.k + cam.tx;
+			srcY[i] = g.ys[i] * cam.k + cam.ty;
+		}
+		const from = g.at[cur];
+		const delay = new Float32Array(SAMPLES);
+		const far = Math.max(from, SAMPLES - 1 - from) || 1;
+		for (let i = 0; i < SAMPLES; i++) {
+			delay[i] = (UNZIP * Math.abs(i - from)) / far;
+		}
+		trackGlyphs.replaceChildren();
+		const glyphs = g.stops.map((item, k) => {
+			const node = el('path', { class: 'mp-glyph' + (item.st && item.st.soon ? ' mp-glyph--soon' : '') }, trackGlyphs);
+			const [mx, my] = toScreen(item.x, item.y);
+			return { item, node, k, mx, my, ms: item.size * cam.k * (k === cur ? 1.22 : 1), x: sx[k], s: glyphSize(item, k === cur, g.stops.length), d: delay[g.at[k]] };
+		});
+		pageTrack.style.setProperty('--mp-line', line === 'hub' ? 'var(--home-primary)' : 'var(--line-' + line + ')');
+		page.style.setProperty('--mp-line', line === 'hub' ? 'var(--home-primary)' : 'var(--line-' + line + ')');
+		track = { line, g, cur, srcX, srcY, dst: straightPoints(g, sx), sx, Y, glyphs, delay, w0: 10 * cam.k, e: 0, ringX: sx[cur], ringS: glyphSize(g.stops[cur], true, g.stops.length) };
+		trackLine.style.opacity = '';
+		trackLine.style.strokeDasharray = '';
+		return track;
+	}
+
+	// one frame of the morph: q 0 is the line on the map, 1 the straight track; each point waits its turn (the unzip)
+	function drawTrack(t, q) {
+		t.e = q;
+		const span = 1 - UNZIP;
 		let d = '';
-		for (let i = 0; i < n; i++) {
-			const [vx, vy] = pts[i];
-			const [ax, ay] = pts[(i + n - 1) % n];
-			const [bx, by] = pts[(i + 1) % n];
-			const la = Math.hypot(ax - vx, ay - vy) || 1;
-			const lb = Math.hypot(bx - vx, by - vy) || 1;
-			const c = i % 2 ? Math.max(0, Math.min(R, la, lb)) : 0;
-			const ix = vx + ((ax - vx) / la) * c;
-			const iy = vy + ((ay - vy) / la) * c;
-			const ox = vx + ((bx - vx) / lb) * c;
-			const oy = vy + ((by - vy) / lb) * c;
-			d += (i ? 'L' : 'M') + f2(ix) + ' ' + f2(iy);
-			if (c > 0.01) {
-				d += 'C' + f2(mix(ix, vx, KAPPA)) + ' ' + f2(mix(iy, vy, KAPPA)) + ' ' + f2(mix(ox, vx, KAPPA)) + ' ' + f2(mix(oy, vy, KAPPA)) + ' ' + f2(ox) + ' ' + f2(oy);
-			}
+		const at = (i) => SWEEP(clamp((q - t.delay[i]) / span, 0, 1));
+		// the ends run off the page: they leave from the line's own ends
+		const e0 = at(0);
+		d += 'M' + f1(mix(t.srcX[0], -40, e0)) + ' ' + f1(mix(t.srcY[0], t.Y, e0));
+		for (let i = 0; i < SAMPLES; i++) {
+			const e = at(i);
+			d += 'L' + f1(mix(t.srcX[i], t.dst[i], e)) + ' ' + f1(mix(t.srcY[i], t.Y, e));
 		}
-		return d + 'Z';
+		const e1 = at(SAMPLES - 1);
+		d += 'L' + f1(mix(t.srcX[SAMPLES - 1], vw + 40, e1)) + ' ' + f1(mix(t.srcY[SAMPLES - 1], t.Y, e1));
+		trackLine.setAttribute('d', d);
+		trackLine.style.strokeWidth = f1(mix(t.w0, small() ? 6 : 8, SWEEP(q))) + 'px';
+		t.glyphs.forEach((gl) => {
+			const e = SWEEP(clamp((q - gl.d) / span, 0, 1));
+			gl.node.setAttribute('d', glyphPath(gl.item.shape, mix(gl.mx, gl.x, e), mix(gl.my, t.Y, e), mix(gl.ms, gl.s, e)));
+			gl.node.style.strokeWidth = f1(mix(3 * cam.k, 3, e)) + 'px';
+		});
+		const ringOn = clamp((q - 0.85) / 0.15, 0, 1);
+		trackRing.setAttribute('cx', f1(t.ringX));
+		trackRing.setAttribute('cy', f1(t.Y));
+		trackRing.setAttribute('r', f1(t.ringS / 2 + 9));
+		trackRing.style.opacity = ringOn;
 	}
 
-	// the morphing outline at e (0 the node as drawn while open, 1 the card's 1px border), its centre on the node's.
-	// The map pans so the card fits centred; only a card bigger than the room is held on screen, eased in with e
-	function morphD(m, e) {
-		const item = m.item;
-		const [sx, sy] = toScreen(item.x, item.y);
-		const [l, t, r, b] = shapeBox(item);
-		const W = mix(r - l, m.w, e);
-		const H = mix(b - t, m.h, e);
-		const cx = mix(sx + (l + r) / 2, sx, e);
-		const cy = mix(sy + (t + b) / 2, sy, e);
-		// it arrives on the card's whole-pixel box (and, for a card bigger than the room, its held place)
-		const [hx, hy] = m.pan ? m.pan.hold : [popAt[0] - (sx - m.w / 2), popAt[1] - (sy - m.h / 2)];
-		const x = cx - W / 2 + hx * e;
-		const y = cy - H / 2 + hy * e;
-		const poly = POLY[item.shape] || BOX;
-		const half = (m.from.width / 2) * e; // drawn on the middle of the card's border (the node's own outline) at the end
-		const R = mix(item.shape === 'circle' ? (r - l) / 2 : 0, 12, e) - half;
-		const iw = W - 2 * half;
-		const ih = H - 2 * half;
-		const pts = poly.map(([px, py], j) => [x + half + (iw * mix(px, BOX[j][0], e)) / 100, y + half + (ih * mix(py, BOX[j][1], e)) / 100]);
-		return roundedPoly(pts, R);
-	}
-
-	// where the shape is at time t (ms) into this open or close
-	function shapeAt(m, t) {
-		return m.closing ? m.e0 * (1 - EASE((t - SHRINK_AT) / (CLOSE_MS - SHRINK_AT))) : m.e0 + (1 - m.e0) * EASE(t / OPEN_MS);
-	}
-
-	// one frame: read the clock (the content's fade, linear), redraw the shape
-	function drawMorph(m) {
-		if (morph !== m) {
-			return;
-		}
-		const a = m.anims[0];
-		const p = a.effect.getComputedTiming().progress;
-		const e = shapeAt(m, (p == null ? 1 : p) * m.ms);
-		m.e = e;
-		if (m.pan) {
-			if (cam.tx !== m.pan.at[0] || cam.ty !== m.pan.at[1]) {
-				m.pan = null; // the map was dragged or zoomed: the pan gives way
+	// one rAF tween at a time for the track; a new one takes over from wherever the last one got to
+	let tweenRaf = 0;
+	function tween(ms, fn, done) {
+		cancelAnimationFrame(tweenRaf);
+		const t0 = performance.now();
+		const step = (now) => {
+			const p = Math.min(1, (now - t0) / ms);
+			fn(p);
+			if (p < 1) {
+				tweenRaf = requestAnimationFrame(step);
 			} else {
-				const f = m.pan.e0 < 1 ? (e - m.pan.e0) / (1 - m.pan.e0) : 1; // the same curve as the shape
-				cam.tx = mix(m.pan.from[0], m.pan.to[0], f);
-				cam.ty = mix(m.pan.from[1], m.pan.to[1], f);
-				m.pan.at = [cam.tx, cam.ty];
-				drawCam();
-				placeFast(m);
-			}
-		}
-		morphPath.setAttribute('d', morphD(m, e));
-		morphPath.style.fill = mixColour(m.from.fill, m.to.fill, e);
-		requestAnimationFrame(() => drawMorph(m));
-	}
-
-	function stopMorph() {
-		if (morph) {
-			morph.anims.forEach((a) => a.cancel());
-			const panned = !!morph.pan;
-			morph = null;
-			if (panned) {
-				applyCam(); // a pan cut short (closed part-way) stays where it got to
-			}
-		}
-		morphSvg.classList.remove('is-on');
-		pop.classList.remove('is-morphing');
-	}
-
-	let shownItem = null; // whose shape has become the card, so its node is empty until the card goes back into it
-
-	function hideCard() {
-		stopMorph();
-		pop.hidden = true;
-		pop.classList.remove('is-closing');
-		svg.classList.remove('is-bio');
-		if (shownItem) {
-			shownItem.g.classList.remove('is-card');
-			shownItem = null;
-		}
-	}
-
-	// plays the morph open (closing false) or back into the shape (closing true). Turned round part-way, it starts again
-	// from where the shape and the text are, so nothing jumps
-	function playMorph(item, closing) {
-		let e0 = closing ? 1 : 0;
-		let op0 = closing ? 1 : 0;
-		let colours = null;
-		if (morph && morph.item === item && morph.e != null && morph.anims[0].playState !== 'finished') {
-			if (morph.closing === closing) {
-				return;
-			}
-			e0 = morph.e;
-			op0 = +getComputedStyle(popBody).opacity;
-			colours = [morph.from, morph.to];
-		}
-		stopMorph();
-		pop.classList.toggle('is-closing', closing); // a card on its way out lets clicks through to the map
-		if (reduceQuery.matches) {
-			const m = { item, closing, anims: [pop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, direction: closing ? 'reverse' : 'normal', fill: 'both' })] };
-			m.anims[0].onfinish = () => (morph === m && (m.closing ? hideCard() : stopMorph()));
-			morph = m;
-			if (!closing) {
-				const to = panTo(item, pop.offsetWidth, pop.offsetHeight, popRoof(), popFloor());
-				if (to) {
-					cam.tx = to[0];
-					cam.ty = to[1];
-					applyCam(); // no motion: the map is simply where it needs to be
+				tweenRaf = 0;
+				if (done) {
+					done();
 				}
 			}
-			return;
-		}
-		if (!colours) {
-			// the node's outline stays as it is, colour and weight, and is the card's border; only the fill changes
-			const glyph = getComputedStyle(item.g.querySelector('.st-glyph'));
-			colours = [{ fill: channels(glyph.fill), stroke: edge.stroke, width: edge.width }, { fill: channels(getComputedStyle(pop).backgroundColor) }];
-		}
-		const ms = closing ? CLOSE_MS : OPEN_MS;
-		const fade = closing ? [{ opacity: op0 }, { opacity: 0, offset: HIDE_BY }, { opacity: 0 }] : [{ opacity: op0 }, { opacity: op0, offset: SHOW_AT }, { opacity: 1 }];
-		const timing = { duration: ms, fill: 'both' };
-		const m = {
-			item,
-			closing,
-			ms,
-			e0,
-			e: e0,
-			anims: [popBody.animate(fade, timing), popClose.animate(fade, timing)],
-			from: colours[0],
-			to: colours[1],
-			// read once: the card's size and the room on screen, so no frame reads layout
-			w: pop.offsetWidth,
-			h: pop.offsetHeight,
-			roof: popRoof(),
-			floor: popFloor(),
 		};
-		shownItem = item;
-		item.g.classList.add('is-card'); // the node's own shape is now the one on the move
-		pop.classList.add('is-morphing'); // the card is see-through until the shape has landed under it
-		morphSvg.classList.add('is-on');
-		m.anims[0].onfinish = () => {
-			if (morph !== m) {
-				return;
-			}
-			if (m.closing) {
-				hideCard();
-			} else {
-				if (m.pan) {
-					[cam.tx, cam.ty] = m.pan.to; // land exactly where the pan was going
-				}
-				stopMorph();
-			}
-		};
-		if (!closing) {
-			// opening never leaves the card off centre if the map can move to make room; closing leaves the map where it is
-			const to = panTo(item, m.w, m.h, m.roof, m.floor);
-			if (to) {
-				// where the card will be held once the map is there (only its whole-pixel rounding, unless it is bigger than the room)
-				const [tx, ty] = [item.x * cam.k + to[0], item.y * cam.k + to[1]];
-				const hold = [Math.round(clamp(tx - m.w / 2, 16, vw - 16 - m.w)) - (tx - m.w / 2), Math.round(clamp(ty - m.h / 2, m.roof, m.floor - m.h)) - (ty - m.h / 2)];
-				m.pan = { from: [cam.tx, cam.ty], to, at: [cam.tx, cam.ty], e0, hold };
-			}
-		}
-		morph = m;
-		morphPath.style.stroke = m.from.stroke;
-		morphPath.style.strokeWidth = m.from.width.toFixed(2) + 'px';
-		drawMorph(m);
+		fn(0);
+		tweenRaf = requestAnimationFrame(step);
 	}
 
-	// where the map would have to be for a w x h card to sit centred on the item, inside the room; null if it already fits.
-	// On an axis where the card is bigger than the room, the item goes to the room's middle and placePop holds the card
-	function panTo(item, w, h, roof, floor) {
-		const [sx, sy] = toScreen(item.x, item.y);
-		const need = (s, size, lo, hi) => (hi - lo >= size ? clamp(s, lo + size / 2, hi - size / 2) - s : (lo + hi) / 2 - s);
-		const dx = need(sx, w, 16, vw - 16);
-		const dy = need(sy, h, roof, floor);
-		if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+	// ---------- what a page says ----------
+	function lineKey(line) {
+		const key = document.createElementNS(NS, 'svg');
+		key.setAttribute('class', 'm-line-key m-key--' + line);
+		key.setAttribute('viewBox', '0 0 24 12');
+		key.setAttribute('aria-hidden', 'true');
+		el('path', { d: 'M0 6H24', class: 'k-line' }, key);
+		el('path', { d: glyphPath(SHAPES[line], 12, 6, 8), class: 'k-glyph' }, key);
+		return key;
+	}
+
+	const make = (tag, cls, text) => {
+		const n = document.createElement(tag);
+		if (cls) {
+			n.className = cls;
+		}
+		if (text != null) {
+			n.textContent = text;
+		}
+		return n;
+	};
+
+	// the biggest thing the page can show: the demo itself, a full screenshot, or the preview at full width
+	function media(entry) {
+		const href = entry.link ? entry.link.getAttribute('href') : '';
+		const fig = make('figure', 'mp-media');
+		if (/\.mp4$/i.test(href)) {
+			const v = document.createElement('video');
+			v.src = entry.link.href;
+			v.muted = true;
+			v.loop = true;
+			v.autoplay = !reduceQuery.matches;
+			v.playsInline = true;
+			v.controls = true;
+			v.preload = 'metadata';
+			if (entry.preview) {
+				v.poster = entry.preview + '-560.webp';
+			}
+			v.setAttribute('aria-label', entry.previewAlt || entry.title + ' demo');
+			fig.classList.add('mp-media--video');
+			fig.append(v);
+			return fig;
+		}
+		const img = document.createElement('img');
+		img.decoding = 'async';
+		img.alt = entry.previewAlt;
+		img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+		if (/\.(png|jpe?g|webp)$/i.test(href)) {
+			img.src = entry.link.href;
+			fig.classList.add('mp-media--full');
+		} else if (entry.image) {
+			img.src = entry.image;
+			fig.classList.add('mp-media--note');
+		} else if (entry.preview) {
+			img.src = entry.preview + '-560.webp';
+			img.width = 560;
+			img.height = 350;
+		} else {
 			return null;
 		}
-		const save = [cam.tx, cam.ty];
-		cam.tx += dx;
-		cam.ty += dy;
-		clampCam(); // never past the map's own limits
-		const to = [cam.tx, cam.ty];
-		[cam.tx, cam.ty] = save;
-		return to[0] === save[0] && to[1] === save[1] ? null : to;
+		fig.append(img);
+		return fig;
 	}
 
-	// placePop from the sizes read when the morph began, for frames that must not read layout
-	function placeFast(m) {
-		const [sx, sy] = toScreen(m.item.x, m.item.y);
-		popAt = [Math.round(clamp(sx - m.w / 2, 16, vw - 16 - m.w)), Math.round(clamp(sy - m.h / 2, m.roof, m.floor - m.h))];
-		pop.style.transform = 'translate(' + popAt[0] + 'px,' + popAt[1] + 'px)';
+	// ---------- the whole story on the page ----------
+	// A case study or a post is read from its own page and set here in full, section by section, so it is never a click
+	// away. Only plain reading elements are carried over (text, headings, lists, tables, pictures, video, code), each
+	// rebuilt with its own few attributes and its links and sources resolved against the page it came from.
+	const KEEP = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'FIGURE', 'FIGCAPTION', 'IMG', 'VIDEO', 'A', 'CODE', 'PRE', 'STRONG', 'EM', 'B', 'I', 'BR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
+	const UNWRAP = new Set(['DIV', 'SPAN', 'SECTION', 'ARTICLE', 'MAIN', 'LABEL']);
+
+	// a link to a page that is also a station opens that station's page instead
+	function stationHashFor(url) {
+		const s = seq.find((x) => x.line !== 'hub' && x.item.st.entries.some((en) => en.line === x.line && en.link && en.link.href === url));
+		return s ? hashFor(s) : '';
 	}
 
-	function openStation(item, focusInside) {
-		if (morph && morph.closing && morph.item === item) {
-			// reopened while it shrinks back: grow again from where it is, nothing jumps
-			openItem = item;
-			item.g.classList.add('is-open');
-			item.g.setAttribute('aria-expanded', 'true');
-			playMorph(item, false);
-			if (focusInside) {
-				(pop.querySelector('a') || popClose).focus();
+	function clean(node, base, out) {
+		node.childNodes.forEach((n) => {
+			if (n.nodeType === 3) {
+				out.append(n.textContent.replace(/\s+/g, ' '));
+				return;
+			}
+			if (n.nodeType !== 1) {
+				return;
+			}
+			const tag = n.tagName;
+			if (n.classList.contains('pill-link') || tag === 'SCRIPT' || tag === 'STYLE') {
+				return;
+			}
+			if (UNWRAP.has(tag) || !KEEP.has(tag)) {
+				if (UNWRAP.has(tag)) {
+					clean(n, base, out);
+				}
+				return;
+			}
+			const c = document.createElement(tag);
+			const abs = (v) => new URL(v, base).href;
+			if (tag === 'IMG') {
+				if (!n.getAttribute('src')) {
+					return;
+				}
+				c.src = abs(n.getAttribute('src'));
+				c.alt = n.getAttribute('alt') || '';
+				c.loading = 'lazy';
+				c.decoding = 'async';
+			} else if (tag === 'VIDEO') {
+				if (!n.getAttribute('src')) {
+					return;
+				}
+				c.src = abs(n.getAttribute('src'));
+				if (n.getAttribute('poster')) {
+					c.poster = abs(n.getAttribute('poster'));
+				}
+				c.muted = true;
+				c.loop = true;
+				c.playsInline = true;
+				c.autoplay = !reduceQuery.matches;
+				c.controls = true;
+				c.preload = 'metadata';
+				if (n.getAttribute('aria-label')) {
+					c.setAttribute('aria-label', n.getAttribute('aria-label'));
+				}
+			} else if (tag === 'A') {
+				const href = n.getAttribute('href') || '';
+				if (/^(https?:|mailto:|\.|[\w-])/i.test(href) && !/^javascript:/i.test(href)) {
+					const url = abs(href);
+					const hash = stationHashFor(url);
+					c.href = hash || url;
+					if (!hash && new URL(url).origin !== location.origin) {
+						c.target = '_blank';
+						c.rel = 'noopener noreferrer';
+					}
+				}
+			} else if (tag === 'P' && n.classList.contains('figure-note')) {
+				c.className = 'mp-note';
+			}
+			clean(n, base, c);
+			if (tag === 'P' && !c.textContent.trim() && !c.querySelector('img, video')) {
+				return;
+			}
+			out.append(c);
+		});
+	}
+
+	const articles = new Map();
+	function articleFor(entry) {
+		const href = entry.link ? entry.link.getAttribute('href') : '';
+		const kind = /^projects\/(?!projects\.html)[\w-]+\.html$/.test(href) ? 'case' : /^writing\/[\w-]+\.html$/.test(href) ? 'post' : '';
+		if (!kind || !window.fetch) {
+			return null;
+		}
+		if (!articles.has(href)) {
+			const base = entry.link.href;
+			articles.set(href, fetch(base).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((html) => {
+				const doc = new DOMParser().parseFromString(html, 'text/html');
+				const h1 = doc.querySelector('header h1, h1');
+				const lede = kind === 'case' && h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+				const parts = [];
+				doc.querySelectorAll('main > section').forEach((sec) => {
+					const head = sec.querySelector('.section-col1 h2');
+					const col = sec.querySelector('.section-col2');
+					const bodyEl = document.createElement('div');
+					if (col) {
+						clean(col, base, bodyEl);
+					}
+					if (!head && !bodyEl.textContent.trim() && !bodyEl.querySelector('img, video')) {
+						return;
+					}
+					parts.push({ head: head ? head.textContent.trim() : '', body: bodyEl });
+				});
+				return parts.length ? { kind, lede, parts } : null;
+			}).catch(() => null));
+		}
+		return articles.get(href);
+	}
+
+	function articleBox(entry, ready) {
+		const box = make('div', 'mp-article is-loading');
+		box.setAttribute('aria-busy', 'true');
+		ready.then((a) => {
+			box.classList.remove('is-loading');
+			box.removeAttribute('aria-busy');
+			if (!box.isConnected && !box.parentNode) {
+				return;
+			}
+			if (!a) {
+				// it could not be read here: fall back to the page itself
+				const more = entry.link.cloneNode(false);
+				more.removeAttribute('data-cta');
+				more.className = 'mp-cta';
+				more.textContent = entry.cta;
+				box.replaceChildren(more);
+				return;
+			}
+			if (a.lede) {
+				box.append(make('p', 'mp-lede', a.lede));
+			}
+			a.parts.forEach((p) => {
+				const part = make('div', 'mp-part');
+				if (p.head) {
+					part.append(make('h2', 'mp-part-head', p.head));
+				}
+				part.append(...p.body.childNodes);
+				box.append(part);
+			});
+			const own = entry.link.cloneNode(false);
+			own.removeAttribute('data-cta');
+			own.className = 'mp-own';
+			own.textContent = a.kind === 'case' ? 'Open the case study on its own page' : 'Open the post on its own page';
+			box.append(own);
+			if (!reduceQuery.matches) {
+				box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+			}
+		});
+		return box;
+	}
+
+	// a note's whole text (its own Markdown, rendered by the site build), and its clip or picture
+	function noteBody(n) {
+		const box = make('div', 'mp-article mp-note-body');
+		const tpl = document.createElement('template');
+		tpl.innerHTML = n.html;
+		const holder = document.createElement('div');
+		clean(tpl.content, location.href, holder);
+		box.append(...holder.childNodes);
+		return box;
+	}
+
+	// the index stations list their stations, each one opening its page here
+	function indexList(line) {
+		const ul = make('ul', 'mp-index');
+		lineStops[line].forEach((item) => {
+			const en = item.st.entries.find((x) => x.line === line);
+			if (!en || !en.link || /^(writing|notes)\/?$/.test(en.link.getAttribute('href'))) {
+				return;
+			}
+			const li = make('li');
+			const a = make('a', 'mp-index-link');
+			a.href = hashFor({ item, line });
+			if (en.kicker) {
+				a.append(make('span', 'mp-index-kicker', en.kicker));
+			}
+			a.append(make('span', 'mp-index-title', en.title));
+			if (en.meta && line !== 'notes') {
+				a.append(make('span', 'mp-index-meta', en.meta));
+			}
+			li.append(a);
+			ul.append(li);
+		});
+		return ul;
+	}
+
+	function entrySection(entry, first) {
+		const sec = make('section', 'mp-sec');
+		const kicker = make('div', 'mp-kicker');
+		kicker.append(lineKey(entry.line), make('span', '', LINE_NAMES[entry.line] + (entry.kicker ? ' · ' + entry.kicker : '')));
+		if (entry.soon) {
+			kicker.append(make('span', 'coming-soon-badge', 'Coming soon'));
+		}
+		const note = entry.note ? notesBySlug.get(entry.note) : null;
+		// a note without a title would repeat its text as one: it takes its station's name instead
+		const title = make(first ? 'h1' : 'h2', 'mp-title', note && !note.title ? note.label || note.project || 'Note' : entry.title);
+		if (first) {
+			title.id = 'mp-title';
+			title.tabIndex = -1;
+		}
+		sec.append(kicker, title);
+		const ready = note ? null : articleFor(entry);
+		const href = entry.link ? entry.link.getAttribute('href') : '';
+		const index = /^writing\/?$/.test(href) ? 'write' : /^notes\/?$/.test(href) ? 'notes' : '';
+		if (entry.meta && !note) {
+			sec.append(make('p', 'mp-meta', entry.meta));
+		}
+		// a button only where the thing itself lives elsewhere: a site, a demo, the password-protected index
+		if (entry.link && !ready && !note && !index) {
+			const a = entry.link.cloneNode(false);
+			a.removeAttribute('data-cta');
+			a.className = 'mp-cta';
+			a.textContent = entry.cta;
+			if (a.target === '_blank') {
+				a.append(make('span', 'mp-cta-out', ' ↗'));
+			}
+			sec.append(a);
+		}
+		if (note) {
+			sec.append(noteBody(note));
+		}
+		// the article brings its own pictures; everything else gets its biggest one here
+		const fig = ready ? null : note && note.video ? noteVideo(note) : media(entry);
+		if (fig) {
+			sec.append(fig);
+		}
+		if (ready) {
+			sec.append(articleBox(entry, ready));
+		}
+		if (index) {
+			sec.append(indexList(index));
+		}
+		return sec;
+	}
+
+	function noteVideo(n) {
+		const fig = make('figure', 'mp-media mp-media--video');
+		const v = document.createElement('video');
+		v.src = n.video;
+		if (n.image) {
+			v.poster = n.image;
+		}
+		v.muted = true;
+		v.loop = true;
+		v.autoplay = !reduceQuery.matches;
+		v.playsInline = true;
+		v.controls = true;
+		v.preload = 'metadata';
+		v.setAttribute('aria-label', n.alt || n.title || 'Note clip');
+		fig.append(v);
+		return fig;
+	}
+
+	// the hub's page: the name, the whole bio and the contact links, all cloned from the list
+	function aboutSection() {
+		const sec = make('section', 'mp-sec mp-about');
+		const kicker = make('div', 'mp-kicker', bioRole);
+		const title = make('h1', 'mp-title', bioName);
+		title.id = 'mp-title';
+		title.tabIndex = -1;
+		sec.append(kicker, title);
+		list.querySelectorAll('.bio-copy p').forEach((p, i) => {
+			const copy = p.cloneNode(true);
+			copy.className = i ? 'mp-body-copy' : 'mp-meta';
+			sec.append(copy);
+		});
+		const links = make('div', 'mp-links');
+		list.querySelectorAll('.home-footer a').forEach((a) => links.append(a.cloneNode(true)));
+		sec.append(links);
+		return sec;
+	}
+
+	function fillPage(s) {
+		pageScroll.scrollTop = 0;
+		if (s.line === 'hub') {
+			pageBody.replaceChildren(aboutSection());
+		} else {
+			// the entry on this page's line leads; an interchange's other entries follow
+			const entries = s.item.st.entries.slice().sort((a, b) => (a.line === s.line ? -1 : b.line === s.line ? 1 : 0));
+			pageBody.replaceChildren(...entries.map((en, i) => entrySection(en, i === 0)));
+		}
+		const stops = lineStops[s.line];
+		const k = stops.indexOf(s.item);
+		pageLine.replaceChildren();
+		if (s.line !== 'hub') {
+			pageLine.append(lineKey(s.line));
+		}
+		pageLine.append(make('span', '', s.line === 'hub' ? 'About' : LINE_NAMES[s.line]));
+		pageCount.textContent = s.line === 'hub' ? '' : k + 1 + ' of ' + stops.length;
+		const name = (x) => (x.line === 'hub' ? 'About' : x.item.st.label);
+		const prev = seq[cur - 1];
+		const next = seq[cur + 1];
+		prevBtn.disabled = !prev;
+		nextBtn.disabled = !next;
+		prevBtn.querySelector('.mp-nav-name').textContent = prev ? name(prev) : '';
+		nextBtn.querySelector('.mp-nav-name').textContent = next ? name(next) : '';
+		prevBtn.setAttribute('aria-label', prev ? 'Previous: ' + name(prev) : 'Previous');
+		nextBtn.setAttribute('aria-label', next ? 'Next: ' + name(next) : 'Next');
+	}
+
+	// buttons over the track's stops, so every station on the line is one click (or one tab) away
+	function placeStops() {
+		const t = track;
+		pageStops.replaceChildren();
+		if (!t || t.line === 'hub') {
+			return;
+		}
+		const roomy = t.sx.length < 2 || t.sx[1] - t.sx[0] >= 118;
+		pageStops.classList.toggle('is-roomy', roomy);
+		t.g.stops.forEach((item, k) => {
+			const b = make('button', 'mp-stop');
+			b.type = 'button';
+			b.style.left = f1(t.sx[k]) + 'px';
+			b.style.top = f1(t.Y) + 'px';
+			b.setAttribute('aria-label', item.st.label + (item.st.soon ? ', coming soon' : ''));
+			if (k === t.cur) {
+				b.setAttribute('aria-current', 'page');
+				b.classList.add('is-current');
+			}
+			if (k === 0) {
+				b.classList.add('is-first');
+			}
+			if (k === t.g.stops.length - 1) {
+				b.classList.add('is-last');
+			}
+			// the label sits clear of the station and, on the current one, of its ring
+			const label = make('span', 'mp-stop-label', item.st.label);
+			const r = k === t.cur ? glyphSize(item, true, t.g.stops.length) / 2 + 10 : glyphSize({ size: 28 }, false, t.g.stops.length) / 2; // one baseline for every other stop
+			label.style.top = f1(22 + r + 8) + 'px';
+			b.append(label);
+			b.addEventListener('click', () => go(seqIndex(item, t.line)));
+			pageStops.append(b);
+		});
+	}
+
+	// ---------- opening, moving, closing ----------
+	let cur = -1; // the page showing, in seq; -1 when the map is showing
+	let busy = false; // opening or closing (moves are queued to the end of either)
+	const hashFor = (s) => (s.line === 'hub' ? '#/about' : '#/' + s.line + '/' + s.item.st.id);
+	function seqFromHash() {
+		const m = location.hash.match(/^#\/(?:(\w+)\/)?([\w-]+)$/);
+		if (!m) {
+			return -1;
+		}
+		if (!m[1]) {
+			return m[2] === 'about' ? 0 : seq.findIndex((s) => s.line !== 'hub' && s.item.st.id === m[2]);
+		}
+		return seq.findIndex((s) => s.line === m[1] && s.line !== 'hub' && s.item.st.id === m[2]);
+	}
+
+	function setMapInert(on) {
+		[view, ident, dock].forEach((n) => {
+			n.inert = on;
+			n.toggleAttribute('aria-hidden', on);
+		});
+	}
+
+	function openPage(index, fromMap) {
+		if (index < 0 || busy) {
+			return;
+		}
+		cur = index;
+		const s = seq[index];
+		busy = true;
+		endIntro();
+		page.hidden = false;
+		setMapInert(true);
+		body.classList.add('is-paged');
+		fillPage(s);
+		const t = buildTrack(s.line, lineStops[s.line].indexOf(s.item));
+		pageStops.replaceChildren();
+		const quick = reduceQuery.matches || !fromMap;
+		const land = () => {
+			busy = false;
+			stopLoop(); // nothing on the map is seen while a page is up
+			placeStops();
+			pageStops.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+			const title = page.querySelector('#mp-title');
+			if (title && page.contains(document.activeElement) === false) {
+				title.focus({ preventScroll: true });
+			}
+		};
+		if (quick) {
+			drawTrack(t, 1);
+			page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }).onfinish = land;
+			return;
+		}
+		s.item.g.classList.add('is-open');
+		pageFade.forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards' }));
+		pageChrome.forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: OPEN_MS - 300, easing: 'ease-out', fill: 'backwards' }));
+		pageBody.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: OPEN_MS - 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+		tween(OPEN_MS, (p) => drawTrack(t, p), () => {
+			s.item.g.classList.remove('is-open');
+			land();
+		});
+	}
+
+	function closePage(instant) {
+		if (cur < 0 || busy) {
+			return;
+		}
+		const s = seq[cur];
+		cur = -1;
+		busy = true;
+		body.classList.remove('is-paged');
+		startLoop();
+		pageStops.replaceChildren();
+		const done = () => {
+			busy = false;
+			page.hidden = true;
+			setMapInert(false);
+			s.item.g.focus({ preventScroll: true });
+			pageBody.replaceChildren(); // stops any demo still playing
+		};
+		if (instant || reduceQuery.matches) {
+			page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: instant ? 0 : 200, easing: 'ease-out' }).onfinish = done;
+			return;
+		}
+		// the map brings the station into view behind the page, then the track folds back into it
+		const [sx, sy] = toScreen(s.item.x, s.item.y);
+		if (sx < 120 || sx > vw - 120 || sy < 160 || sy > vh - 160) {
+			cam.tx += vw / 2 - sx;
+			cam.ty += vh / 2 - sy;
+			applyCam();
+		}
+		const t = buildTrack(s.line, lineStops[s.line].indexOf(s.item));
+		const ms = CLOSE_MS;
+		// held at their ends until the page is gone, then let go
+		const outs = [pageBody.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' })];
+		pageChrome.forEach((n) => outs.push(n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' })));
+		pageFade.forEach((n) => outs.push(n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: ms - 420, easing: 'ease-in-out', fill: 'forwards' })));
+		s.item.g.classList.add('is-open');
+		tween(ms, (p) => drawTrack(t, 1 - p), () => {
+			s.item.g.classList.remove('is-open');
+			done();
+			outs.forEach((a) => a.cancel());
+		});
+	}
+
+	// next or previous: along the track on the same line, or a new line drawn in
+	function go(index) {
+		if (index < 0 || index >= seq.length || index === cur || busy || cur < 0) {
+			return;
+		}
+		const dir = index > cur ? 1 : -1;
+		const s = seq[index];
+		const was = track;
+		cur = index;
+		history.replaceState({ mp: true }, '', hashFor(s));
+		const quick = reduceQuery.matches;
+		// the page's words swap with a short slide in the direction of travel
+		const swap = () => {
+			fillPage(s);
+			if (!quick) {
+				pageBody.animate([{ opacity: 0, transform: 'translateX(' + 32 * dir + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+			}
+			const title = page.querySelector('#mp-title');
+			if (title && !pageStops.contains(document.activeElement) && document.activeElement !== prevBtn && document.activeElement !== nextBtn) {
+				title.focus({ preventScroll: true });
+			}
+		};
+		if (quick) {
+			swap();
+		} else {
+			pageBody.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + -24 * dir + 'px)' }], { duration: 140, easing: 'ease-in' }).onfinish = swap;
+		}
+		const k = lineStops[s.line].indexOf(s.item);
+		if (was && was.line === s.line) {
+			// the marker glides to the next stop; the old stop shrinks back, the new one grows
+			const from = was.cur;
+			const r0 = was.ringX;
+			const s0 = was.ringS;
+			was.cur = k;
+			placeStops();
+			const run = (p) => {
+				const e = quick ? 1 : GLIDE(p);
+				was.glyphs.forEach((gl) => {
+					const target = glyphSize(gl.item, gl.k === k);
+					const start = glyphSize(gl.item, gl.k === from);
+					gl.s = mix(start, target, e);
+				});
+				was.ringX = mix(r0, was.sx[k], e);
+				was.ringS = mix(s0, glyphSize(s.item, true), e);
+				drawTrack(was, 1);
+			};
+			if (quick) {
+				run(1);
+			} else {
+				tween(520, run);
 			}
 			return;
 		}
-		closePop(false, true);
-		hideCard(); // also ends a card still shrinking back
-		openItem = item;
-		popBody.replaceChildren(...(item.bio ? [bioSection()] : item.st.entries.map(section)));
-		pop.classList.toggle('m-pop--bio', !!item.bio);
-		pop.hidden = false;
-		item.g.classList.add('is-open');
-		item.g.setAttribute('aria-expanded', 'true');
-		// the bio card repeats the name and role, so the hub's own labels step aside for it
-		svg.classList.toggle('is-bio', !!item.bio);
-		setEdge(item);
-		placePop();
-		playMorph(item, false);
-		if (focusInside) {
-			(pop.querySelector('a') || popClose).focus();
-		}
-	}
-
-	// the card's border is the outline of the node it came from: its colour, at the weight it is drawn on screen (a dashed
-	// 'soon' node's card gets the solid outline the other nodes have)
-	let edge = { stroke: '', width: 1 };
-	function setEdge(item) {
-		const soon = item.g.classList.contains('st--soon');
-		const glyph = getComputedStyle((soon ? document.querySelector('.st:not(.st--soon) .st-glyph') : null) || item.g.querySelector('.st-glyph'));
-		// whole pixels, as browsers draw borders, so the moving outline and the card's border are the same weight
-		const width = Math.max(1, Math.round(parseFloat(getComputedStyle(item.g.querySelector('.st-glyph')).strokeWidth) * 1.22 * cam.k));
-		edge = { stroke: glyph.stroke, width };
-		pop.style.setProperty('--map-card-edge', edge.stroke);
-		pop.style.setProperty('--map-card-edge-w', width + 'px');
-	}
-
-	// instant skips the morph, for when another card takes its place
-	function closePop(returnFocus, instant) {
-		if (!openItem) {
+		// another line: the old track fades, the new one draws across from the side we're heading
+		const t = buildTrack(s.line, k);
+		t.glyphs.forEach((gl) => {
+			gl.mx = gl.x;
+			gl.my = t.Y;
+			gl.ms = gl.s;
+		});
+		t.srcX = t.dst;
+		t.srcY = new Float32Array(SAMPLES).fill(t.Y);
+		t.w0 = small() ? 6 : 8;
+		drawTrack(t, 1);
+		placeStops();
+		if (quick) {
 			return;
 		}
-		const item = openItem;
-		openItem = null;
-		item.g.classList.remove('is-open');
-		item.g.setAttribute('aria-expanded', 'false');
-		if (!instant) {
-			playMorph(item, true);
+		const L = vw + 80;
+		trackLine.style.strokeDasharray = L + ' ' + L;
+		const order = t.glyphs.slice().sort((a, b) => (a.x - b.x) * dir);
+		order.forEach((gl) => (gl.node.style.opacity = 0));
+		trackRing.style.opacity = 0;
+		tween(700, (p) => {
+			const e = SWEEP(p);
+			const reach = e * L;
+			trackLine.style.strokeDashoffset = f1(dir > 0 ? L - reach : reach - L);
+			const head = dir > 0 ? reach - 40 : vw + 40 - reach;
+			order.forEach((gl) => {
+				const passed = dir > 0 ? head - gl.x : gl.x - head;
+				gl.node.style.opacity = clamp(passed / 40, 0, 1);
+			});
+			trackRing.style.opacity = clamp((p - 0.8) / 0.2, 0, 1);
+		}, () => {
+			trackLine.style.strokeDasharray = '';
+			trackLine.style.strokeDashoffset = '';
+			order.forEach((gl) => (gl.node.style.opacity = ''));
+		});
+		pageStops.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 400, easing: 'ease-out', fill: 'backwards' });
+	}
+
+	function openStation(item) {
+		if (cur >= 0 || busy) {
+			return;
+		}
+		const index = item === hubItem ? 0 : seqIndex(item, item.line);
+		history.pushState({ mp: true }, '', hashFor(seq[index]));
+		openedFromMap = true;
+		openPage(index, true);
+	}
+
+	// closing goes back through history when the page was opened from the map, so the browser's back does the same
+	function leavePage() {
+		if (cur < 0 || busy) {
+			return;
+		}
+		if (openedFromMap) {
+			openedFromMap = false;
+			history.back();
 		} else {
-			hideCard();
-		}
-		if (returnFocus) {
-			item.g.focus({ preventScroll: true });
+			history.replaceState(null, '', location.pathname + location.search);
+			closePage(false);
 		}
 	}
+	let openedFromMap = false;
 
-	// the card stays centred on its shape as the map moves, held on screen between the name and the dock
-	function placePop() {
-		if (!openItem) {
+	window.addEventListener('popstate', () => {
+		const index = seqFromHash();
+		if (index < 0) {
+			openedFromMap = false;
+			closePage(false);
+		} else if (cur < 0) {
+			openPage(index, false);
+		} else {
+			go(index);
+		}
+	});
+
+	pageClose.addEventListener('click', leavePage);
+	prevBtn.addEventListener('click', () => go(cur - 1));
+	nextBtn.addEventListener('click', () => go(cur + 1));
+	page.addEventListener('keydown', (e) => {
+		if (e.target.closest('video, input, textarea')) {
 			return;
 		}
-		const [sx, sy] = toScreen(openItem.x, openItem.y);
-		const roof = popRoof();
-		const floor = popFloor();
-		pop.style.maxHeight = Math.round(floor - roof) + 'px'; // a card taller than that scrolls
-		const w = pop.offsetWidth;
-		const h = pop.offsetHeight;
-		popAt = [Math.round(clamp(sx - w / 2, 16, vw - 16 - w)), Math.round(clamp(sy - h / 2, roof, floor - h))];
-		pop.style.transform = 'translate(' + popAt[0] + 'px,' + popAt[1] + 'px)';
-	}
+		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+			e.preventDefault();
+			go(cur + (e.key === 'ArrowRight' ? 1 : -1));
+		}
+	});
 
-	popClose.addEventListener('click', () => closePop(true));
+	// a resized window re-lays the track for the new width
+	function relayTrack() {
+		if (cur < 0 || busy || !track) {
+			return;
+		}
+		const s = seq[cur];
+		const t = buildTrack(s.line, lineStops[s.line].indexOf(s.item));
+		t.srcX = t.dst;
+		t.srcY = new Float32Array(SAMPLES).fill(t.Y);
+		t.glyphs.forEach((gl) => {
+			gl.mx = gl.x;
+			gl.my = t.Y;
+			gl.ms = gl.s;
+		});
+		t.w0 = small() ? 6 : 8;
+		drawTrack(t, 1);
+		placeStops();
+	}
 
 	// ---------- list fallback ----------
 	function openList() {
 		list.classList.add('is-open');
-		closePop(false);
 		list.focus();
 	}
 	function closeList() {
@@ -1143,7 +1586,7 @@
 	}
 
 	function startLoop() {
-		if (raf || reduceQuery.matches || document.hidden) {
+		if (raf || reduceQuery.matches || document.hidden || body.classList.contains('is-paged')) {
 			return;
 		}
 		last = performance.now();
@@ -1235,9 +1678,7 @@
 		pointers.delete(e.pointerId);
 		if (drag && !drag.moved && e.type === 'pointerup') {
 			if (drag.item) {
-				openStation(drag.item, false);
-			} else {
-				closePop(false);
+				openStation(drag.item);
 			}
 		}
 		if (pointers.size === 0) {
@@ -1299,8 +1740,8 @@
 			endIntro();
 		}
 		if (e.key === 'Escape') {
-			if (openItem) {
-				closePop(true);
+			if (cur >= 0) {
+				leavePage();
 			} else if (list.classList.contains('is-open')) {
 				closeList();
 			}
@@ -1313,7 +1754,7 @@
 		const item = stationFrom(document.activeElement);
 		if (item && (e.key === 'Enter' || e.key === ' ')) {
 			e.preventDefault();
-			openStation(item, true);
+			openStation(item);
 			return;
 		}
 		const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
@@ -1332,18 +1773,13 @@
 		}
 	});
 
-	document.addEventListener('pointerdown', (e) => {
-		if (openItem && !pop.contains(e.target) && !view.contains(e.target)) {
-			closePop(false);
-		}
-	});
-
 	window.addEventListener('resize', () => {
 		const cx = (vw / 2 - cam.tx) / cam.k;
 		const cy = (vh / 2 - cam.ty) / cam.k;
 		vw = view.clientWidth;
 		vh = view.clientHeight;
 		setCam(cam.k, cx, cy);
+		relayTrack();
 	});
 
 	// ---------- the Online cursor: drift to a station, pause, drift on ----------
@@ -1369,14 +1805,18 @@
 	};
 
 	// ---------- start ----------
-	if (reduceQuery.matches || location.hash === '#list' || new URLSearchParams(location.search).has('nointro')) {
+	const landing = seqFromHash(); // a link to a station's page opens straight onto it
+	if (landing >= 0 || reduceQuery.matches || location.hash === '#list' || new URLSearchParams(location.search).has('nointro')) {
 		const rest = restView();
 		setCam(rest.k, rest.cx, rest.cy);
 	} else {
 		startIntro();
 	}
 	startLoop();
+	if (landing >= 0) {
+		openPage(landing, false);
+	}
 
 	// test hook: a read-only view of state for the checks in the PR package
-	window.__metro = { cam, stations: stationEls, open: (id) => openStation(id === 'hub' ? hubItem : stationEls.get(id), false), endIntro, restView, intro, trains };
+	window.__metro = { cam, stations: stationEls, open: (id) => openStation(id === 'hub' ? hubItem : stationEls.get(id)), go, page: () => cur, endIntro, restView, intro, trains };
 });
