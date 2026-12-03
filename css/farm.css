@@ -1,0 +1,367 @@
+/* The farm: an experimental homepage drawn as a top-down pixel-art farm (farm.html, js/farm.js). */
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	src: url('../fonts/JetBrainsMono-Regular.ttf') format('truetype');
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'JetBrains Mono';
+	src: url('../fonts/JetBrainsMono-Bold.ttf') format('truetype');
+	font-weight: 700;
+	font-display: swap;
+}
+
+:root {
+	--grass: #5f8f3a;
+	--wood: #6b4527;
+	--wood-dark: #3f2716;
+	--wood-light: #8a5d36;
+	--paper: #f3e6c4;
+	--paper-dark: #e3d0a2;
+	--ink: #2b1d10;
+	--accent: #c0462f;
+	--pixel: 'Silkscreen', 'JetBrains Mono', monospace;
+	--mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: var(--grass);
+	color: var(--ink);
+	font-family: var(--mono);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ---------- the world ---------- */
+
+.farm-viewport {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	image-rendering: pixelated;
+}
+.farm-viewport.is-dragging { cursor: grabbing; }
+
+.farm-world {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
+	will-change: transform;
+}
+
+.farm-canvas {
+	display: block;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+.farm-layer {
+	position: absolute;
+	inset: 0;
+}
+
+/* a place on the farm: an invisible button over its patch of ground */
+.farm-hot {
+	position: absolute;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+	border-radius: 2px;
+	outline: 2px dashed transparent;
+	outline-offset: 2px;
+	transition: outline-color 0.15s, background-color 0.15s;
+}
+.farm-hot:hover,
+.farm-hot:focus-visible,
+.farm-hot.is-open {
+	outline-color: rgba(255, 246, 214, 0.95);
+	background: rgba(255, 246, 214, 0.12);
+}
+.farm-hot:focus { outline-style: dashed; }
+.farm-hot--round { border-radius: 50%; }
+
+/* name tags: a little wooden plank */
+.farm-tag {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 6px);
+	transform: translateX(-50%);
+	white-space: nowrap;
+	font-family: var(--pixel);
+	font-size: 11px;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	color: var(--paper);
+	background: var(--wood);
+	padding: 5px 7px 4px;
+	border: 2px solid var(--wood-dark);
+	box-shadow: inset 0 1px 0 var(--wood-light), 0 2px 0 rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.12s;
+	z-index: 3;
+}
+.farm-hot:hover .farm-tag,
+.farm-hot:focus-visible .farm-tag,
+.farm-hot.is-open .farm-tag,
+.farm-tag.is-always { opacity: 1; }
+
+/* field names sit inside their field, always visible */
+.farm-tag--field {
+	bottom: auto;
+	top: 8px;
+	left: 8px;
+	transform: none;
+	opacity: 1;
+}
+.farm-tag--field small {
+	display: block;
+	margin-top: 4px;
+	font-size: 9px;
+	opacity: 0.75;
+}
+
+/* category signposts: bigger planks on a post, never clickable */
+.farm-sign {
+	position: absolute;
+	transform: translate(-50%, -100%);
+	pointer-events: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	z-index: 2;
+}
+.farm-sign span {
+	font-family: var(--pixel);
+	font-size: 13px;
+	line-height: 1;
+	color: var(--paper);
+	background: var(--wood);
+	padding: 6px 9px 5px;
+	border: 2px solid var(--wood-dark);
+	box-shadow: inset 0 2px 0 var(--wood-light), 0 3px 0 rgba(0, 0, 0, 0.3);
+	white-space: nowrap;
+}
+.farm-sign::after {
+	content: '';
+	width: 4px;
+	height: 12px;
+	background: var(--wood-dark);
+}
+
+/* ---------- chrome ---------- */
+
+.farm-ident {
+	position: fixed;
+	top: 16px;
+	left: 16px;
+	z-index: 10;
+	background: var(--paper);
+	border: 3px solid var(--wood-dark);
+	box-shadow: inset 0 -3px 0 var(--paper-dark), 0 4px 0 rgba(0, 0, 0, 0.25);
+	padding: 10px 14px 9px;
+	pointer-events: none;
+}
+.farm-ident h1 {
+	margin: 0;
+	font-family: var(--pixel);
+	font-weight: 400;
+	font-size: 20px;
+	line-height: 1.1;
+}
+.farm-ident p {
+	margin: 4px 0 0;
+	font-size: 12px;
+	color: #6a5030;
+}
+
+.farm-dock {
+	position: fixed;
+	left: 16px;
+	bottom: 16px;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+.farm-key {
+	list-style: none;
+	margin: 0;
+	padding: 10px 12px;
+	background: rgba(243, 230, 196, 0.94);
+	border: 3px solid var(--wood-dark);
+	box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+	font-size: 12px;
+	line-height: 1.75;
+}
+.farm-key li { display: flex; align-items: center; gap: 8px; }
+.k {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--wood-dark);
+}
+.k--wheat { background: repeating-linear-gradient(90deg, #e2b44a 0 2px, #b8862f 2px 3px); }
+.k--bale { background: #d8c27e; border-radius: 50%; }
+.k--tree { background: #3f7234; border-radius: 50%; }
+.k--sprout { background: linear-gradient(#7a4a2a 0 50%, #6aa84a 50%); }
+.k--barn { background: #a94434; }
+
+.farm-back {
+	font-family: var(--pixel);
+	font-size: 12px;
+	color: var(--paper);
+	background: var(--wood);
+	border: 2px solid var(--wood-dark);
+	box-shadow: inset 0 2px 0 var(--wood-light), 0 3px 0 rgba(0, 0, 0, 0.3);
+	padding: 7px 10px 6px;
+	text-decoration: none;
+}
+.farm-back:hover { background: var(--wood-light); }
+
+/* ---------- the card ---------- */
+
+.farm-card {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 20;
+	width: min(360px, calc(100vw - 32px));
+	max-height: calc(100vh - 32px);
+	overflow: auto;
+	background: var(--paper);
+	border: 3px solid var(--wood-dark);
+	box-shadow: inset 0 -4px 0 var(--paper-dark), 0 6px 0 rgba(0, 0, 0, 0.3);
+	padding: 16px 16px 18px;
+	animation: farm-card-in 0.18s steps(4) both;
+}
+.farm-card[hidden] { display: none; }
+@keyframes farm-card-in {
+	from { transform: translateY(16px); opacity: 0; }
+	to { transform: none; opacity: 1; }
+}
+.farm-card-close {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	width: 28px;
+	height: 28px;
+	border: 2px solid var(--wood-dark);
+	background: var(--wood);
+	color: var(--paper);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+.farm-card-close:hover { background: var(--wood-light); }
+
+.fc-where {
+	margin: 0 36px 6px 0;
+	font-family: var(--pixel);
+	font-size: 11px;
+	color: #7d5a32;
+}
+.fc-title {
+	margin: 0 36px 8px 0;
+	font-family: var(--pixel);
+	font-weight: 400;
+	font-size: 20px;
+	line-height: 1.15;
+}
+.fc-kicker {
+	margin: 0 0 8px;
+	font-size: 12px;
+	color: #6a5030;
+}
+.fc-meta,
+.fc-bio p {
+	margin: 0 0 12px;
+	font-size: 13px;
+	line-height: 1.55;
+}
+.fc-img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 4px 0 12px;
+	border: 2px solid var(--wood-dark);
+	background: var(--paper-dark);
+	image-rendering: auto;
+}
+.fc-cta,
+.fc-links a {
+	display: inline-block;
+	font-family: var(--pixel);
+	font-size: 12px;
+	color: var(--paper);
+	background: var(--accent);
+	border: 2px solid #6e2416;
+	box-shadow: inset 0 2px 0 #d9644c, 0 3px 0 rgba(0, 0, 0, 0.25);
+	padding: 8px 12px 7px;
+	text-decoration: none;
+}
+.fc-cta:hover,
+.fc-links a:hover { background: #d4553b; }
+.fc-soon {
+	display: inline-block;
+	font-family: var(--pixel);
+	font-size: 11px;
+	padding: 5px 8px 4px;
+	background: #6aa84a;
+	color: #fff;
+	border: 2px solid #2f5a2a;
+}
+.fc-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 4px;
+}
+.fc-bio a { color: var(--accent); }
+
+.farm-noscript {
+	position: fixed;
+	inset: auto 16px 16px;
+	background: var(--paper);
+	padding: 12px;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+	.farm-ident { top: 10px; left: 10px; padding: 8px 10px 7px; }
+	.farm-ident h1 { font-size: 16px; }
+	.farm-dock { left: 10px; bottom: 10px; }
+	.farm-key { display: none; }
+	.farm-card { right: 10px; left: 10px; bottom: 10px; width: auto; max-height: 70vh; }
+	.farm-sign span { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.farm-card { animation: none; }
+}
+
+.farm-hint {
+	font-size: 11px;
+	color: var(--paper);
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 640px) {
+	.farm-hint { display: none; }
+}

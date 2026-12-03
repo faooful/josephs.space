@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Joseph Korol — The Farm (experiment)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Joseph Korol, product designer. An experimental version of the site drawn as a farm: case studies are fields, writing is hay bales, side projects are an orchard and notes are seedlings.">
+    <meta name="robots" content="noindex">
+    <link rel="shortcut icon" href="img/favicon-32x32.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/farm.css">
+    <script src="js/notes.js" defer></script>
+    <script src="js/farm.js" defer></script>
+  </head>
+  <body class="farm-page">
+    <!-- An experiment: the homepage's content, drawn as a top-down farm.
+         The pages and their order come from index.html's list (fetched at load), so nothing is kept twice. -->
+    <div class="farm-viewport" id="farm-viewport" aria-label="Map of the farm. Drag to look around, Tab moves between places, Enter opens one.">
+      <div class="farm-world" id="farm-world">
+        <canvas class="farm-canvas" id="farm-canvas" aria-hidden="true"></canvas>
+        <div class="farm-layer" id="farm-layer"></div>
+      </div>
+    </div>
+
+    <header class="farm-ident">
+      <h1>Joseph Korol</h1>
+      <p>Product Designer · the farm</p>
+    </header>
+
+    <nav class="farm-dock" aria-label="Key and links">
+      <ul class="farm-key">
+        <li><i class="k k--wheat"></i>Fields are case studies</li>
+        <li><i class="k k--bale"></i>Hay bales are writing</li>
+        <li><i class="k k--tree"></i>The orchard is side projects</li>
+        <li><i class="k k--sprout"></i>Seedlings are notes</li>
+        <li><i class="k k--barn"></i>The barn is about me</li>
+      </ul>
+      <span class="farm-hint">Drag to look around · click anything that grows</span>
+      <a class="farm-back" href="index.html">Back to the metro map</a>
+    </nav>
+
+    <aside class="farm-card" id="farm-card" role="dialog" aria-modal="false" aria-labelledby="farm-card-title" hidden>
+      <button class="farm-card-close" type="button" aria-label="Close">&times;</button>
+      <div class="farm-card-body"></div>
+    </aside>
+
+    <noscript><p class="farm-noscript">The farm needs JavaScript. <a href="index.html">See everything as a list</a>.</p></noscript>
+  </body>
+</html>
