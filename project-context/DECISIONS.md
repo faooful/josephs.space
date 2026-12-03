@@ -1,1 +1,2 @@
 2026-10-27: Microblog launches as a /notes feed in the site's current style; notes are files in the repo; the 5 latest show on the map's Notes line; nothing is published without Joseph's pick.
+2026-12-03: Station cards are replaced by full-page station views; clicking a station straightens its line into a track across the top, with previous/next walking every station line by line. Pages have their own links (#/line/station).

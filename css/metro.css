@@ -192,70 +192,6 @@
 .ml-close:hover { background: var(--home-row-hover); }
 .ml-close:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
 
-/* popup: the same card vocabulary as the home rows */
-.m-pop {
-	background: var(--map-card);
-	border: 1px solid var(--map-card-edge); /* the outline of the node it opened from (metro.js sets the colour and weight) */
-	border-width: var(--map-card-edge-w);
-	border-radius: 12px;
-	box-shadow: 0 1px 2px rgba(22, 22, 22, 0.045);
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	left: 0;
-	max-width: calc(100vw - 32px);
-	overflow-y: auto;
-	padding: 12px 16px 16px;
-	position: fixed;
-	top: 0;
-	transform-origin: 0 0;
-	width: 296px;
-	z-index: 6;
-}
-.m-pop[hidden] { display: none; }
-.m-pop.is-closing { pointer-events: none; }
-/* while a shape becomes its card, the card is see-through and the shape, drawn on this layer, is what you see */
-.m-pop.is-morphing { background: transparent; border-color: transparent; box-shadow: none; }
-.m-morph { display: none; height: 100%; inset: 0; overflow: visible; pointer-events: none; position: fixed; width: 100%; z-index: 6; }
-.m-morph.is-on { display: block; }
-.m-morph path { stroke-linejoin: round; }
-.st.is-card .st-glyph { visibility: hidden; }
-.m-pop-sec { display: flex; flex-direction: column; gap: 4px; }
-.m-pop-sec + .m-pop-sec { border-top: 1px solid var(--home-border); margin-top: 8px; padding-top: 12px; }
-.m-pop-kicker {
-	align-items: center;
-	color: var(--home-secondary);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 12px;
-	font-weight: 460;
-	gap: 8px;
-	line-height: 1.3;
-	padding-right: 32px;
-}
-.m-pop .m-pop-title { color: var(--home-primary); font-size: 14px !important; font-weight: 560; line-height: 1.25; margin: 0; }
-.m-pop-img {
-	aspect-ratio: 280 / 175;
-	background: var(--home-row-hover);
-	border-radius: 8px;
-	display: block;
-	height: auto;
-	margin: 4px 0;
-	opacity: 0;
-	transition: opacity 0.24s ease-out;
-	width: 100%;
-}
-.m-pop-img.is-loaded { opacity: 1; }
-.m-pop-img--note { object-fit: cover; }
-.is-bio .m-hub-label { visibility: hidden; }
-.m-pop--bio { width: 392px; }
-.m-pop-bio .m-pop-kicker { margin-bottom: 4px; }
-.m-pop-bio-lede { color: var(--home-primary); font-size: 14px; line-height: 1.55; margin: 0; max-width: 56ch; text-wrap: pretty; }
-.m-pop-bio-now { border-top: 1px solid var(--home-border); color: var(--home-secondary); font-size: 13px; line-height: 1.5; margin: 8px 0 0; max-width: 56ch; padding-top: 8px; text-wrap: pretty; }
-.m-pop-bio-now span { color: var(--home-primary); font-weight: 560; }
-.m-pop-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
-.m-pop-meta { color: var(--home-secondary); font-size: 14px; font-weight: 400; line-height: 1.45; margin: 0; }
-.m-pop a,
 .metro-list a {
 	color: var(--home-primary);
 	font-size: 14px;
@@ -264,26 +200,236 @@
 	text-underline-offset: 4px;
 	width: fit-content;
 }
-.m-pop a:hover,
 .metro-list a:hover { color: var(--home-secondary); text-decoration-thickness: 3px; }
-.m-pop a:focus-visible,
 .metro-list a:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
-.m-pop-close {
+
+/* ---------- station pages ----------
+   A station opens as a page. Its line, drawn by metro.js on .mp-track, runs across the top; the page scrolls beneath it. */
+.m-page {
+	--mp-line: var(--home-primary);
+	--mp-head-h: 152px;
+	inset: 0;
+	position: fixed;
+	z-index: 7;
+}
+.m-page[hidden] { display: none; }
+.mp-bg,
+.mp-head {
+	background-color: var(--home-bg);
+	background-image: linear-gradient(var(--map-grid) 1px, transparent 1px), linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+	background-attachment: fixed;
+	background-size: 80px 80px;
+	inset: 0;
+	pointer-events: none;
+	position: fixed;
+}
+.mp-head {
+	bottom: auto;
+	height: var(--mp-head-h);
+	-webkit-mask-image: linear-gradient(var(--home-bg) 78%, transparent);
+	mask-image: linear-gradient(var(--home-bg) 78%, transparent);
+}
+.mp-scroll {
+	inset: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: calc(var(--mp-head-h) + 32px) 24px 96px;
+	position: fixed;
+}
+.mp-body { margin: 0 auto; max-width: 880px; }
+.mp-body:focus { outline: none; }
+
+/* the track */
+.mp-track { height: 100%; inset: 0; overflow: visible; pointer-events: none; position: fixed; width: 100%; }
+.mp-line-path { fill: none; stroke: var(--mp-line); stroke-linecap: round; stroke-linejoin: round; }
+.mp-glyph { fill: var(--map-station); stroke: var(--home-primary); stroke-linejoin: round; }
+.mp-glyph--soon { stroke: var(--home-muted); stroke-dasharray: 4 3; }
+.mp-ring { fill: none; opacity: 0; stroke: var(--mp-line); stroke-width: 2; }
+
+/* a button over every stop on the track */
+.mp-stops { height: 0; left: 0; position: fixed; top: 0; width: 100%; }
+.mp-stop {
 	background: transparent;
 	border: 0;
-	border-radius: 8px;
-	color: var(--home-secondary);
+	border-radius: 50%;
 	cursor: pointer;
-	font-size: 20px;
-	height: 32px;
-	line-height: 1;
+	height: 44px;
+	padding: 0;
 	position: absolute;
-	right: 4px;
-	top: 4px;
-	width: 32px;
+	transform: translate(-50%, -50%);
+	width: 44px;
 }
-.m-pop-close:hover { background: var(--home-row-hover); color: var(--home-primary); }
-.m-pop-close:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
+.mp-stop:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
+.mp-stop-label {
+	color: var(--home-secondary);
+	display: none;
+	font-family: 'Inter', sans-serif;
+	font-size: 12px;
+	font-weight: 460;
+	left: 50%;
+	pointer-events: none;
+	position: absolute;
+	top: 48px;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+.mp-stops.is-roomy .mp-stop-label,
+.mp-stop:hover .mp-stop-label,
+.mp-stop:focus-visible .mp-stop-label,
+.mp-stop.is-current .mp-stop-label { display: block; }
+.mp-stop:hover .mp-stop-label,
+.mp-stop:focus-visible .mp-stop-label { color: var(--home-primary); }
+.mp-stop.is-current .mp-stop-label { color: var(--home-primary); font-size: 13px; font-weight: 600; }
+/* when every label shows, the hovered or current one sits over its neighbours */
+.mp-stop:hover,
+.mp-stop:focus-visible,
+.mp-stop.is-current { z-index: 1; }
+.mp-stop:hover .mp-stop-label,
+.mp-stop.is-current .mp-stop-label { background: var(--home-bg); border-radius: 4px; padding: 0 4px; }
+.mp-stop.is-first .mp-stop-label { left: 0; transform: none; }
+.mp-stop.is-last .mp-stop-label { left: auto; right: 0; transform: none; }
+
+/* the bar over the track: back to the map, and where you are */
+.mp-bar {
+	align-items: center;
+	display: flex;
+	gap: 16px;
+	justify-content: space-between;
+	left: 24px;
+	position: fixed;
+	right: 24px;
+	top: 20px;
+}
+.mp-close,
+.mp-nav button,
+.mp-cta {
+	align-items: center;
+	background: var(--map-card);
+	border: 1px solid var(--home-border);
+	color: var(--home-primary);
+	cursor: pointer;
+	font-family: 'Inter', sans-serif;
+	text-decoration: none;
+	transition: border-color 140ms ease, background-color 140ms ease;
+}
+.mp-close {
+	border-radius: 999px;
+	display: inline-flex;
+	font-size: 13px;
+	font-weight: 500;
+	gap: 4px;
+	height: 36px;
+	padding: 0 16px 0 12px;
+}
+.mp-close:hover,
+.mp-nav button:hover,
+.mp-cta:hover { border-color: var(--home-focus); }
+.mp-close:focus-visible,
+.mp-nav button:focus-visible,
+.mp-cta:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
+.m-page .mp-where { align-items: center; color: var(--home-secondary); display: flex; font-size: 13px; gap: 12px; margin: 0; }
+.mp-line { align-items: center; color: var(--home-primary); display: inline-flex; font-weight: 500; gap: 8px; }
+.mp-count { color: var(--home-muted); font-variant-numeric: tabular-nums; }
+
+/* previous and next */
+.mp-nav {
+	bottom: 20px;
+	display: flex;
+	justify-content: space-between;
+	left: 24px;
+	pointer-events: none;
+	position: fixed;
+	right: 24px;
+}
+.mp-nav button {
+	align-items: flex-start;
+	border-radius: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-width: min(280px, 44vw);
+	padding: 8px 16px 12px;
+	pointer-events: auto;
+}
+.mp-nav .mp-next { align-items: flex-end; text-align: right; }
+.mp-nav button:disabled { visibility: hidden; }
+.mp-nav-dir { color: var(--home-muted); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.mp-nav-name { font-size: 14px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* what a page says */
+.m-page .mp-sec { display: flex; flex-direction: column; gap: 0; }
+.mp-sec + .mp-sec { border-top: 1px solid var(--home-border); margin-top: 80px; padding-top: 48px; }
+.mp-kicker { align-items: center; color: var(--home-secondary); display: flex; flex-wrap: wrap; font-size: 13px; font-weight: 460; gap: 8px; }
+.mp-kicker .m-line-key { height: 14px; width: 28px; }
+.m-page .mp-title {
+	color: var(--home-primary);
+	font-size: clamp(32px, 4.6vw, 54px) !important;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.06;
+	margin: 12px 0 0;
+	max-width: 20ch;
+	text-wrap: balance;
+}
+.mp-title:focus { outline: none; }
+.m-page h2.mp-title { font-size: clamp(26px, 3.2vw, 38px) !important; max-width: 26ch; }
+.m-page .mp-meta { color: var(--home-secondary); font-size: clamp(17px, 1.8vw, 21px); line-height: 1.45; margin: 16px 0 0; max-width: 44ch; text-wrap: pretty; }
+.mp-cta {
+	align-self: flex-start;
+	border-radius: 999px;
+	display: inline-flex;
+	font-size: 14px;
+	font-weight: 500;
+	gap: 2px;
+	margin-top: 24px;
+	padding: 8px 16px;
+	min-height: 40px;
+}
+.mp-cta-out { color: var(--home-muted); }
+.mp-media {
+	background: var(--home-row-hover);
+	border: 1px solid var(--home-border);
+	border-radius: 12px;
+	margin: 40px 0 0;
+	overflow: hidden;
+}
+.mp-media img,
+.mp-media video { display: block; height: auto; width: 100%; }
+.mp-media img { opacity: 0; transition: opacity 0.3s ease-out; }
+.mp-media img.is-loaded { opacity: 1; }
+.mp-media:not(.mp-media--video):not(.mp-media--full):not(.mp-media--note) { aspect-ratio: 16 / 10; max-width: 720px; }
+.mp-media--video video { background: var(--home-bg); max-height: 72vh; }
+.mp-media--note { max-width: 720px; }
+.mp-excerpt { border-top: 1px solid var(--home-border); margin-top: 48px; padding-top: 32px; }
+.m-page .mp-excerpt p { color: var(--home-secondary); font-size: 16px; line-height: 1.7; margin: 0 0 16px; max-width: 64ch; text-wrap: pretty; }
+.m-page .mp-excerpt .mp-excerpt-head { color: var(--home-muted); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; margin-bottom: 12px; text-transform: uppercase; }
+.m-page .mp-excerpt .mp-excerpt-lede { color: var(--home-primary); font-size: 22px; font-weight: 500; line-height: 1.4; }
+.mp-excerpt-img { background: var(--home-row-hover); border: 1px solid var(--home-border); border-radius: 12px; display: block; height: auto; margin: 8px 0 24px; max-width: 100%; }
+.m-page a:not(.mp-cta) {
+	color: var(--home-primary);
+	font-weight: 460;
+	text-decoration: underline dotted 2px;
+	text-underline-offset: 4px;
+}
+.m-page a:not(.mp-cta):hover { color: var(--home-secondary); text-decoration-thickness: 3px; }
+.m-page a:not(.mp-cta):focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
+.m-page .mp-about .mp-meta { color: var(--home-primary); max-width: 52ch; }
+.m-page .mp-body-copy { color: var(--home-secondary); font-size: 16px; line-height: 1.7; margin: 16px 0 0; max-width: 60ch; }
+.mp-links { display: flex; flex-wrap: wrap; font-size: 15px; gap: 8px 24px; margin-top: 32px; }
+
+@media (max-width: 640px) {
+	.m-page { --mp-head-h: 132px; }
+	.mp-scroll { padding: calc(var(--mp-head-h) + 24px) 16px 96px; }
+	.mp-bar { left: 16px; right: 16px; top: 16px; }
+	.mp-nav { bottom: 12px; left: 12px; right: 12px; }
+	.mp-nav button { padding: 8px 12px; }
+	.mp-media { border-radius: 8px; margin-top: 32px; }
+	.mp-sec + .mp-sec { margin-top: 56px; padding-top: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mp-media img { opacity: 1; transition: none; }
+}
 
 /* ---------- list fallback ---------- */
 .skip-link {
@@ -363,7 +509,6 @@
 @media (prefers-reduced-motion: reduce) {
 	.st-glyph,
 	.metro-svg.is-far .m-label { transition: none; }
-	.m-pop-img { opacity: 1; transition: none; }
 }
 
 /* trains take their line colour */

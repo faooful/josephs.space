@@ -27,7 +27,7 @@
         <div class="cursor-label">Online</div>
       </div>
       <svg class="metro-svg" id="metro-svg" role="group" aria-label="Stations"></svg>
-      <p id="metro-keys" hidden>Arrow keys pan, plus and minus zoom, 0 resets the view, Tab moves between stations, Enter opens one.</p>
+      <p id="metro-keys" hidden>Arrow keys pan, plus and minus zoom, 0 resets the view, Tab moves between stations, Enter opens one as a page. On a page, the left and right arrow keys move between stations and Escape goes back to the map.</p>
     </header>
 
     <div class="metro-ident identity">
@@ -46,9 +46,26 @@
       </footer>
     </div>
 
-    <div class="m-pop" id="metro-pop" role="dialog" aria-modal="false" aria-labelledby="metro-pop-title" hidden>
-      <button class="m-pop-close" type="button" aria-label="Close">&times;</button>
-      <div class="m-pop-body"></div>
+    <!-- A station's page. Its line straightens into the track across the top (metro.js draws it). -->
+    <div class="m-page" id="metro-page" role="dialog" aria-modal="true" aria-labelledby="mp-title" hidden>
+      <div class="mp-bg"></div>
+      <div class="mp-scroll">
+        <article class="mp-body"></article>
+      </div>
+      <div class="mp-head"></div>
+      <svg class="mp-track" aria-hidden="true"></svg>
+      <nav class="mp-stops" aria-label="Stations on this line"></nav>
+      <div class="mp-bar">
+        <button class="mp-close" type="button">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Map</span>
+        </button>
+        <p class="mp-where"><span class="mp-line"></span><span class="mp-count"></span></p>
+      </div>
+      <nav class="mp-nav" aria-label="Previous and next station">
+        <button class="mp-prev" type="button"><span class="mp-nav-dir" aria-hidden="true">&larr; Previous</span><span class="mp-nav-name"></span></button>
+        <button class="mp-next" type="button"><span class="mp-nav-dir" aria-hidden="true">Next &rarr;</span><span class="mp-nav-name"></span></button>
+      </nav>
     </div>
 
     <!-- The list is the source of truth: the map reads its stations from it, and it is the page
