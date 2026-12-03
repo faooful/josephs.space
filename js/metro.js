@@ -55,9 +55,13 @@
 	const NOTE_SLOTS = [[720, 545, -22, 0, 'end'], [830, 630, 0, 28, 'middle'], [920, 630, 0, -26, 'middle'], [1010, 630, 0, 28, 'middle'], [1100, 630, 0, -26, 'middle'], [1190, 630, 0, 28, 'middle']];
 	const shortLabel = (t) => (t.length > 20 ? t.slice(0, 19).trimEnd() + '\u2026' : t);
 
-	function noteLi(id, kicker, label, href, cta, title, meta, image, alt) {
+	const notesBySlug = new Map(notes.map((n) => [n.slug, n]));
+	function noteLi(id, kicker, label, href, cta, title, meta, image, alt, slug) {
 		const li = document.createElement('li');
 		li.dataset.station = id;
+		if (slug) {
+			li.dataset.note = slug;
+		}
 		li.dataset.label = label;
 		if (kicker) {
 			li.dataset.kicker = kicker;
@@ -88,7 +92,7 @@
 	const newest = notes.slice(0, NOTE_STOPS);
 	if (newest.length && noteList) {
 		noteList.replaceChildren(...newest.map((n) => noteLi('note-' + n.slug, [n.when, n.project].filter(Boolean).join(' \u00b7 '),
-			shortLabel(n.label || n.title || n.project || n.whenShort), 'notes/#' + n.slug, 'Open on the notes page', n.title || n.text, n.title ? n.text : '', n.image, n.alt)),
+			shortLabel(n.label || n.title || n.project || n.whenShort), 'notes/#' + n.slug, 'Open on the notes page', n.title || n.text, n.title ? n.text : '', n.image, n.alt, n.slug)),
 		noteLi('all-notes', '', 'All notes', 'notes/', 'Read all notes', 'All notes', 'Every note, newest first.', '', ''));
 		const stops = NOTE_SLOTS.slice(0, newest.length + 1);
 		stops.forEach((slot, i) => {
@@ -118,7 +122,8 @@
 			soon: li.hasAttribute('data-soon'),
 			preview: li.dataset.preview || '',
 			image: li.dataset.image || '',
-			previewAlt: li.dataset.previewAlt || ''
+			previewAlt: li.dataset.previewAlt || '',
+			note: li.dataset.note || ''
 		};
 	}
 
@@ -707,31 +712,193 @@
 		return fig;
 	}
 
-	// a case study or a post: its opening paragraphs, fetched when the page opens and kept
-	const excerpts = new Map();
-	function excerptFor(entry) {
+	// ---------- the whole story on the page ----------
+	// A case study or a post is read from its own page and set here in full, section by section, so it is never a click
+	// away. Only plain reading elements are carried over (text, headings, lists, tables, pictures, video, code), each
+	// rebuilt with its own few attributes and its links and sources resolved against the page it came from.
+	const KEEP = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'FIGURE', 'FIGCAPTION', 'IMG', 'VIDEO', 'A', 'CODE', 'PRE', 'STRONG', 'EM', 'B', 'I', 'BR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
+	const UNWRAP = new Set(['DIV', 'SPAN', 'SECTION', 'ARTICLE', 'MAIN', 'LABEL']);
+
+	// a link to a page that is also a station opens that station's page instead
+	function stationHashFor(url) {
+		const s = seq.find((x) => x.line !== 'hub' && x.item.st.entries.some((en) => en.line === x.line && en.link && en.link.href === url));
+		return s ? hashFor(s) : '';
+	}
+
+	function clean(node, base, out) {
+		node.childNodes.forEach((n) => {
+			if (n.nodeType === 3) {
+				out.append(n.textContent.replace(/\s+/g, ' '));
+				return;
+			}
+			if (n.nodeType !== 1) {
+				return;
+			}
+			const tag = n.tagName;
+			if (n.classList.contains('pill-link') || tag === 'SCRIPT' || tag === 'STYLE') {
+				return;
+			}
+			if (UNWRAP.has(tag) || !KEEP.has(tag)) {
+				if (UNWRAP.has(tag)) {
+					clean(n, base, out);
+				}
+				return;
+			}
+			const c = document.createElement(tag);
+			const abs = (v) => new URL(v, base).href;
+			if (tag === 'IMG') {
+				if (!n.getAttribute('src')) {
+					return;
+				}
+				c.src = abs(n.getAttribute('src'));
+				c.alt = n.getAttribute('alt') || '';
+				c.loading = 'lazy';
+				c.decoding = 'async';
+			} else if (tag === 'VIDEO') {
+				if (!n.getAttribute('src')) {
+					return;
+				}
+				c.src = abs(n.getAttribute('src'));
+				if (n.getAttribute('poster')) {
+					c.poster = abs(n.getAttribute('poster'));
+				}
+				c.muted = true;
+				c.loop = true;
+				c.playsInline = true;
+				c.autoplay = !reduceQuery.matches;
+				c.controls = true;
+				c.preload = 'metadata';
+				if (n.getAttribute('aria-label')) {
+					c.setAttribute('aria-label', n.getAttribute('aria-label'));
+				}
+			} else if (tag === 'A') {
+				const href = n.getAttribute('href') || '';
+				if (/^(https?:|mailto:|\.|[\w-])/i.test(href) && !/^javascript:/i.test(href)) {
+					const url = abs(href);
+					const hash = stationHashFor(url);
+					c.href = hash || url;
+					if (!hash && new URL(url).origin !== location.origin) {
+						c.target = '_blank';
+						c.rel = 'noopener noreferrer';
+					}
+				}
+			} else if (tag === 'P' && n.classList.contains('figure-note')) {
+				c.className = 'mp-note';
+			}
+			clean(n, base, c);
+			if (tag === 'P' && !c.textContent.trim() && !c.querySelector('img, video')) {
+				return;
+			}
+			out.append(c);
+		});
+	}
+
+	const articles = new Map();
+	function articleFor(entry) {
 		const href = entry.link ? entry.link.getAttribute('href') : '';
 		const kind = /^projects\/(?!projects\.html)[\w-]+\.html$/.test(href) ? 'case' : /^writing\/[\w-]+\.html$/.test(href) ? 'post' : '';
-		if (!kind || !window.fetch || location.protocol === 'file:') {
+		if (!kind || !window.fetch) {
 			return null;
 		}
-		if (!excerpts.has(href)) {
-			excerpts.set(href, fetch(entry.link.href).then((r) => (r.ok ? r.text() : '')).then((html) => {
+		if (!articles.has(href)) {
+			const base = entry.link.href;
+			articles.set(href, fetch(base).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((html) => {
 				const doc = new DOMParser().parseFromString(html, 'text/html');
-				const paras = Array.from(doc.querySelectorAll(kind === 'case' ? '.section-col2 p' : 'main p:not(.figure-note)'))
-					.map((p) => p.textContent.replace(/\s+/g, ' ').trim())
-					.filter((t) => t.length > 40)
-					.slice(0, 3);
-				const lede = kind === 'case' && doc.querySelector('h1') ? doc.querySelector('h1').textContent.replace(/\s+/g, ' ').trim() : '';
-				// and its first pictures at full size, which the small previews can't show
-				const pics = Array.from(doc.querySelectorAll(kind === 'case' ? '.section-col2 img' : 'main img'))
-					.filter((im) => im.getAttribute('src') && !/\.gif$/i.test(im.getAttribute('src')))
-					.slice(0, 2)
-					.map((im) => ({ src: new URL(im.getAttribute('src'), entry.link.href).href, alt: im.getAttribute('alt') || '' }));
-				return { kind, lede, paras, pics };
+				const h1 = doc.querySelector('header h1, h1');
+				const lede = kind === 'case' && h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+				const parts = [];
+				doc.querySelectorAll('main > section').forEach((sec) => {
+					const head = sec.querySelector('.section-col1 h2');
+					const col = sec.querySelector('.section-col2');
+					const bodyEl = document.createElement('div');
+					if (col) {
+						clean(col, base, bodyEl);
+					}
+					if (!head && !bodyEl.textContent.trim() && !bodyEl.querySelector('img, video')) {
+						return;
+					}
+					parts.push({ head: head ? head.textContent.trim() : '', body: bodyEl });
+				});
+				return parts.length ? { kind, lede, parts } : null;
 			}).catch(() => null));
 		}
-		return excerpts.get(href);
+		return articles.get(href);
+	}
+
+	function articleBox(entry, ready) {
+		const box = make('div', 'mp-article is-loading');
+		box.setAttribute('aria-busy', 'true');
+		ready.then((a) => {
+			box.classList.remove('is-loading');
+			box.removeAttribute('aria-busy');
+			if (!box.isConnected && !box.parentNode) {
+				return;
+			}
+			if (!a) {
+				// it could not be read here: fall back to the page itself
+				const more = entry.link.cloneNode(false);
+				more.removeAttribute('data-cta');
+				more.className = 'mp-cta';
+				more.textContent = entry.cta;
+				box.replaceChildren(more);
+				return;
+			}
+			if (a.lede) {
+				box.append(make('p', 'mp-lede', a.lede));
+			}
+			a.parts.forEach((p) => {
+				const part = make('div', 'mp-part');
+				if (p.head) {
+					part.append(make('h2', 'mp-part-head', p.head));
+				}
+				part.append(...p.body.childNodes);
+				box.append(part);
+			});
+			const own = entry.link.cloneNode(false);
+			own.removeAttribute('data-cta');
+			own.className = 'mp-own';
+			own.textContent = a.kind === 'case' ? 'Open the case study on its own page' : 'Open the post on its own page';
+			box.append(own);
+			if (!reduceQuery.matches) {
+				box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+			}
+		});
+		return box;
+	}
+
+	// a note's whole text (its own Markdown, rendered by the site build), and its clip or picture
+	function noteBody(n) {
+		const box = make('div', 'mp-article mp-note-body');
+		const tpl = document.createElement('template');
+		tpl.innerHTML = n.html;
+		const holder = document.createElement('div');
+		clean(tpl.content, location.href, holder);
+		box.append(...holder.childNodes);
+		return box;
+	}
+
+	// the index stations list their stations, each one opening its page here
+	function indexList(line) {
+		const ul = make('ul', 'mp-index');
+		lineStops[line].forEach((item) => {
+			const en = item.st.entries.find((x) => x.line === line);
+			if (!en || !en.link || /^(writing|notes)\/?$/.test(en.link.getAttribute('href'))) {
+				return;
+			}
+			const li = make('li');
+			const a = make('a', 'mp-index-link');
+			a.href = hashFor({ item, line });
+			if (en.kicker) {
+				a.append(make('span', 'mp-index-kicker', en.kicker));
+			}
+			a.append(make('span', 'mp-index-title', en.title));
+			if (en.meta && line !== 'notes') {
+				a.append(make('span', 'mp-index-meta', en.meta));
+			}
+			li.append(a);
+			ul.append(li);
+		});
+		return ul;
 	}
 
 	function entrySection(entry, first) {
@@ -741,16 +908,22 @@
 		if (entry.soon) {
 			kicker.append(make('span', 'coming-soon-badge', 'Coming soon'));
 		}
-		const title = make(first ? 'h1' : 'h2', 'mp-title', entry.title);
+		const note = entry.note ? notesBySlug.get(entry.note) : null;
+		// a note without a title would repeat its text as one: it takes its station's name instead
+		const title = make(first ? 'h1' : 'h2', 'mp-title', note && !note.title ? note.label || note.project || 'Note' : entry.title);
 		if (first) {
 			title.id = 'mp-title';
 			title.tabIndex = -1;
 		}
 		sec.append(kicker, title);
-		if (entry.meta) {
+		const ready = note ? null : articleFor(entry);
+		const href = entry.link ? entry.link.getAttribute('href') : '';
+		const index = /^writing\/?$/.test(href) ? 'write' : /^notes\/?$/.test(href) ? 'notes' : '';
+		if (entry.meta && !note) {
 			sec.append(make('p', 'mp-meta', entry.meta));
 		}
-		if (entry.link) {
+		// a button only where the thing itself lives elsewhere: a site, a demo, the password-protected index
+		if (entry.link && !ready && !note && !index) {
 			const a = entry.link.cloneNode(false);
 			a.removeAttribute('data-cta');
 			a.className = 'mp-cta';
@@ -760,43 +933,39 @@
 			}
 			sec.append(a);
 		}
-		const fig = media(entry);
+		if (note) {
+			sec.append(noteBody(note));
+		}
+		// the article brings its own pictures; everything else gets its biggest one here
+		const fig = ready ? null : note && note.video ? noteVideo(note) : media(entry);
 		if (fig) {
 			sec.append(fig);
 		}
-		const ex = excerptFor(entry);
-		if (ex) {
-			const box = make('div', 'mp-excerpt');
-			box.hidden = true;
-			sec.append(box);
-			ex.then((x) => {
-				if (!x || !box.isConnected || (!x.paras.length && !x.lede)) {
-					return;
-				}
-				box.append(make('p', 'mp-excerpt-head', x.kind === 'case' ? 'From the case study' : 'From the post'));
-				if (x.lede) {
-					box.append(make('p', 'mp-excerpt-lede', x.lede));
-				}
-				x.paras.forEach((t) => box.append(make('p', '', t)));
-				x.pics.forEach((pic) => {
-					const im = document.createElement('img');
-					im.className = 'mp-excerpt-img';
-					im.loading = 'lazy';
-					im.decoding = 'async';
-					im.src = pic.src;
-					im.alt = pic.alt;
-					box.append(im);
-				});
-				const more = entry.link.cloneNode(false);
-				more.removeAttribute('data-cta');
-				more.className = 'mp-more';
-				more.textContent = x.kind === 'case' ? 'Keep reading the case study →' : 'Keep reading →';
-				box.append(more);
-				box.hidden = false;
-				box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
-			});
+		if (ready) {
+			sec.append(articleBox(entry, ready));
+		}
+		if (index) {
+			sec.append(indexList(index));
 		}
 		return sec;
+	}
+
+	function noteVideo(n) {
+		const fig = make('figure', 'mp-media mp-media--video');
+		const v = document.createElement('video');
+		v.src = n.video;
+		if (n.image) {
+			v.poster = n.image;
+		}
+		v.muted = true;
+		v.loop = true;
+		v.autoplay = !reduceQuery.matches;
+		v.playsInline = true;
+		v.controls = true;
+		v.preload = 'metadata';
+		v.setAttribute('aria-label', n.alt || n.title || 'Note clip');
+		fig.append(v);
+		return fig;
 	}
 
 	// the hub's page: the name, the whole bio and the contact links, all cloned from the list
@@ -871,7 +1040,11 @@
 			if (k === t.g.stops.length - 1) {
 				b.classList.add('is-last');
 			}
-			b.append(make('span', 'mp-stop-label', item.st.label));
+			// the label sits clear of the station and, on the current one, of its ring
+			const label = make('span', 'mp-stop-label', item.st.label);
+			const r = k === t.cur ? glyphSize(item, true, t.g.stops.length) / 2 + 10 : glyphSize({ size: 28 }, false, t.g.stops.length) / 2; // one baseline for every other stop
+			label.style.top = f1(22 + r + 8) + 'px';
+			b.append(label);
 			b.addEventListener('click', () => go(seqIndex(item, t.line)));
 			pageStops.append(b);
 		});
