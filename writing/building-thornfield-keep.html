@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Building Thornfield Keep - Joseph Korol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" href="../img/favicon-32x32.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/project-style.css?v=redesign">
+  </head>
+  <body class="writing-page">
+    <div class="container">
+      <header class="writing-hero">
+        <span><a href="index.html" class="pill-link">Back to writing</a></span>
+        <p class="writing-kicker">Writing</p>
+        <h1>Building Thornfield Keep, a tower defense game printed in two inks.</h1>
+      </header>
+
+      <main>
+        <section>
+          <div class="section-col1">
+            <h2>Impulse</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>I wanted to make a proper tower defense game. Not a toy with three towers and a single wave, but the full genre: upgrade paths, armored enemies, bosses, a difficulty curve that actually bites.</p>
+            <p>A keep stands on a hill. Raiders march up the road to take it. You build towers beside the road and try to keep your Morale above zero for forty waves.</p>
+            <p>That is <a href="https://faooful.github.io/thornfield-keep/" target="_blank" rel="noopener noreferrer">Thornfield Keep</a>.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Thornfield Keep</h2>
+          </div>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>The title card</figcaption>
+              <img src="../img/writing/thornfield/title.webp" alt="Thornfield Keep title card over an isometric hill with a keep on top, printed in brown ink on cream paper." style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p class="figure-note">Every pixel on this page is either paper or ink. Nothing in between.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Rules</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Eight towers, each with three upgrade paths of four tiers. One path can reach tier 4 and one other can reach tier 2, and the third stays locked. That one rule does a lot of work: every tower becomes a choice rather than a checklist.</p>
+            <p>Twelve kinds of raider with layered health. Pop an Ooze and two Imps fall out. Some are hidden and need a tower that can see them, some are armored and shrug off arrows, some heal, split, get back up, or shield their neighbours.</p>
+            <p>Three bosses, forty hand-tuned waves and three difficulties. Easy is meant to be cleared, Normal is close, and Hard is tuned so you probably lose on wave 40.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Team</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>I built it with my team of AI bots over four days.</p>
+            <p>One session planned the work and kept a running note of the goal, the rules and every decision. Each piece of work was a ticket, and each ticket got its own worker in its own branch. Workers opened pull requests, the planner checked the screenshots and test output against the ticket, and then merged or sent it back. Only a person ever merged into main.</p>
+            <p>There were house rules too. At most two workers at once, at most two rework attempts per ticket, and nobody publishes anything. Borrow the genre, never another game's names, maps, units or art.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Colour</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The first version was full colour: an isometric, painted, medieval look with parchment panels, gold trim and soft shadows. It was all drawn in code when the page loads, with no image files at all.</p>
+            <p>It worked. It held 60 frames a second with three hundred enemies on the road and fourteen tier-4 towers firing. And then I saw a short video of a board game and wanted the game to look like that instead.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Ink</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>So the whole thing was restyled into two colours: paper <code>#EDE0C9</code> and ink <code>#231811</code>. That is all. Every grey is dots, laid with a 4x4 ordered dither.</p>
+            <p>The first style tests offered a version with one accent colour. I picked pure two-tone, replacing the colour art for good rather than keeping a toggle, and asked for pixel-cut serif lettering to go with it.</p>
+            <p>One decision I really like: the dots are locked to the map, not the screen. The reference locked them to the screen, but then the ground crawls every time you pan. Locked to the map, the hill holds still and you move over it.</p>
+            <p>The lettering was a small problem. The style tests had used a system typeface cut down to two tones, which could not ship. So the game draws its own alphabet in code, two pixel serifs, and builds them into fonts in memory. There are still no font files and no image files.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Signs</h2>
+          </div>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>A tower's charter mid-battle</figcaption>
+              <img src="../img/writing/thornfield/battle.webp" alt="Thornfield Keep mid-battle with the build ledger, a trebuchet's upgrade charter and raiders marching along the road." style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p class="figure-note">With no colour to lean on, every status became a shape.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Shapes</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Colour had been doing a lot of quiet work. Slowed enemies were blue, burning ones orange. In two inks that is gone.</p>
+            <p>So ten little nine-dot shapes took over: slowed, burning, marked, stunned, sundered, armored, cursed, mending, seen and primed. A sign shows the damage type where each blow lands. And in a big crowd the edge of the road gets redrawn so you never lose the path.</p>
+            <p>Every tower had to be recognisable by its silhouette alone, at every tier. That turned out to be a good constraint, not just a stylistic one.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Checks</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>One rule from the start: nothing flashes. No blinking, no strobing, no hit flashes. A test reads the picture back frame by frame and fails if too much changes, and a pixel audit fails any picture with a third colour in it.</p>
+            <p>The final run held 59.9 frames a second with three hundred enemies, and the scripted player won all forty waves.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Bumps</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Workers lost their connection a lot. The very first one died three times before its ticket was done, and a few others had to be replaced partway through.</p>
+            <p>The frame rate test once came back at exactly 30. The laptop was on battery, which caps headless browsers at 30 frames a second. That one took a moment.</p>
+            <p>And the old flicker test looked at the new dithered picture and decided the dots were flicker. It now averages small patches that follow the map, which is a much fairer question to ask.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Where it landed</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Thornfield Keep is one map, forty waves, eight towers, twelve raiders and three bosses, printed in two inks, with every picture and every letter drawn by code.</p>
+            <p>There is a held list of things I did not build: a hero, more maps, a campaign, sound. Maybe later.</p>
+            <p>For now there is a keep on a hill, and something always coming up the road.</p>
+            <p><a href="https://faooful.github.io/thornfield-keep/" target="_blank" rel="noopener noreferrer">Play it here</a>.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <a href="index.html" class="pill-link">Back to writing</a>
+          </div>
+          <div class="section-col2"></div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
