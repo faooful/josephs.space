@@ -22,7 +22,7 @@
 	// route: the solid part trains run on. stubs: dashed "coming soon" segments.
 	const LINES = {
 		case: { route: [[590, 450], [420, 450], [330, 540], [330, 640], [400, 710], [620, 710]], stubs: [[[708, 450], [590, 450]]], trains: 3 },
-		side: { route: [[720, 450], [720, 230], [790, 160], [1230, 160], [1280, 210], [1280, 730]], stubs: [[[1280, 730], [1280, 800]]], trains: 3 },
+		side: { route: [[720, 450], [720, 230], [790, 160], [1230, 160], [1280, 210], [1280, 805]], stubs: [[[1280, 805], [1280, 870]]], trains: 3 },
 		write: { route: [[732, 450], [732, 360], [900, 360], [900, 60]], stubs: [], trains: 2 },
 		// Notes with no notes yet: a short dashed stub off the hub, no route, no trains (see the notes feed below)
 		notes: { route: null, stubs: [[[720, 450], [720, 560]]], trains: 0 }
@@ -40,10 +40,10 @@
 		mocking: [1180, 160, 0, 28, 'middle'],
 		frost: [1280, 270, 22, 0, 'start'], dota: [1280, 345, 22, 0, 'start'], notetab: [1280, 420, 22, 0, 'start'],
 		reading: [1280, 495, 22, 0, 'start'], ffind: [1280, 570, 22, 0, 'start'], fsound: [1280, 645, 22, 0, 'start'],
-		druids: [1280, 720, 22, 0, 'start'],
+		druids: [1280, 720, 22, 0, 'start'], keep: [1280, 795, 22, 0, 'start'],
 		postcards: [820, 360, 0, 28, 'middle'], taste: [900, 115, 22, 0, 'start'], 'writing-index': [900, 60, 22, 0, 'start']
 	};
-	const DECO = [{ id: 'next-project', line: 'side', label: 'Next project', place: [1280, 790, 22, 0, 'start'] }];
+	const DECO = [{ id: 'next-project', line: 'side', label: 'Next project', place: [1280, 865, 22, 0, 'start'] }];
 	// The few places where waiting passengers would sit on a line or a label.
 	const PAX_SIDE = { drift: [-1, 1], obs: [1, 1], postcards: [0, -1], 'writing-index': [-1, 0], taste: [-1, 0] };
 
