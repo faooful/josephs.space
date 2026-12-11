@@ -23,7 +23,7 @@
 	const LINES = {
 		case: { route: [[590, 450], [420, 450], [330, 540], [330, 640], [400, 710], [620, 710]], stubs: [[[708, 450], [590, 450]]], trains: 3 },
 		side: { route: [[720, 450], [720, 230], [790, 160], [1230, 160], [1280, 210], [1280, 730]], stubs: [[[1280, 730], [1280, 800]]], trains: 3 },
-		write: { route: [[732, 450], [732, 280], [900, 280], [900, 60]], stubs: [], trains: 2 },
+		write: { route: [[732, 450], [732, 250], [900, 250], [900, 60]], stubs: [], trains: 2 },
 		// Notes with no notes yet: a short dashed stub off the hub, no route, no trains (see the notes feed below)
 		notes: { route: null, stubs: [[[720, 450], [720, 560]]], trains: 0 }
 	};
@@ -35,17 +35,17 @@
 		datadog: [630, 450, 0, -26, 'middle'], p44: [530, 450, 0, -26, 'middle'], spotify: [440, 450, 0, -26, 'middle'],
 		hologram: [375, 495, -22, 0, 'end'], google: [330, 575, -22, 0, 'end'], slo: [330, 630, -22, 0, 'end'],
 		ubuntu: [450, 710, 0, 28, 'middle'], cell: [530, 710, 0, 28, 'middle'], 'all-cases': [620, 710, 0, 28, 'middle'],
-		keep: [726, 360, -26, 0, 'end'], drift: [720, 280, -22, 0, 'end'], prmap: [755, 195, -22, 0, 'end'], cli: [830, 160, 0, 28, 'middle'],
+		checkdeck: [726, 385, -26, 0, 'end'], keep: [726, 318, -26, 0, 'end'], drift: [726, 250, -26, 0, 'end'], prmap: [755, 195, -22, 0, 'end'], cli: [830, 160, 0, 28, 'middle'],
 		obs: [900, 160, -14, -26, 'end'], workbench: [1000, 160, 0, 28, 'middle'], signals: [1090, 160, 0, -26, 'middle'],
 		mocking: [1180, 160, 0, 28, 'middle'],
 		frost: [1280, 270, 22, 0, 'start'], dota: [1280, 345, 22, 0, 'start'], notetab: [1280, 420, 22, 0, 'start'],
 		reading: [1280, 495, 22, 0, 'start'], ffind: [1280, 570, 22, 0, 'start'], fsound: [1280, 645, 22, 0, 'start'],
 		druids: [1280, 720, 22, 0, 'start'],
-		postcards: [820, 280, 0, 28, 'middle'], taste: [900, 115, 22, 0, 'start'], 'writing-index': [900, 60, 22, 0, 'start']
+		postcards: [820, 250, 0, 28, 'middle'], taste: [900, 115, 22, 0, 'start'], 'writing-index': [900, 60, 22, 0, 'start']
 	};
 	const DECO = [{ id: 'next-project', line: 'side', label: 'Next project', place: [1280, 790, 22, 0, 'start'] }];
 	// The few places where waiting passengers would sit on a line or a label.
-	const PAX_SIDE = { keep: [-1, 1], cli: [-1, 0], obs: [1, 1], postcards: [0, -1], 'writing-index': [-1, 0], taste: [-1, 0] };
+	const PAX_SIDE = { checkdeck: [-1, 1], keep: [-1, 1], drift: [-1, 1], cli: [-1, 0], obs: [1, 1], postcards: [0, -1], 'writing-index': [-1, 0], taste: [-1, 0] };
 
 	// ---------- the notes feed ----------
 	// The 5 newest notes and an 'All notes' terminus go into the list's Notes section, so they are stations like
