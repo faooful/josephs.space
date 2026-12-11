@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Building Checkdeck - Joseph Korol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" href="../img/favicon-32x32.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/project-style.css?v=redesign">
+  </head>
+  <body class="writing-page">
+    <div class="container">
+      <header class="writing-hero">
+        <span><a href="index.html" class="pill-link">Back to writing</a></span>
+        <p class="writing-kicker">Writing</p>
+        <h1>Building Checkdeck, chess where a card decides your turn.</h1>
+      </header>
+
+      <main>
+        <section>
+          <div class="section-col1">
+            <h2>Impulse</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>I wanted to know what chess feels like when you can't plan your next turn. Not a joke variant with exploding pieces, but real chess with one small dose of chaos on top.</p>
+            <p>So before every turn you draw a card, and the card decides what kind of turn it is. Sometimes you get three moves in a row. Sometimes you get none. Sometimes you end up playing for the other side.</p>
+            <p>That is <a href="https://faooful.github.io/Checkdeck/" target="_blank" rel="noopener noreferrer">Checkdeck</a>. I built it in a day.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Checkdeck</h2>
+          </div>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>A few turns, two seasons and one Turncoat</figcaption>
+              <video src="../img/writing/checkdeck/play.mp4" poster="../img/writing/checkdeck/board.webp" autoplay muted loop playsinline aria-label="A game of Checkdeck: a card is drawn, pieces are dragged across the board, the board spins round on a Turncoat card and the clearing changes from autumn to winter to spring." style="display: block; width: 100%; height: auto;"></video>
+            </figure>
+            <p class="figure-note">The board is a toy on a tray in a forest clearing, and the deck sits beside it.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Rules</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Everything is normal chess except the start of your turn. You tap the deck, a card flips over, and it tells you what happens.</p>
+            <p>A number card is how many moves you make: one, two or three, and every move is compulsory. Rest skips your turn. Crown gives you one move with any piece on the board, including your opponent's.</p>
+            <p>Turncoat is the one people remember. The armies swap, the board spins round, and you make your move with the pieces you were just fighting.</p>
+            <p>A few rules keep it from falling apart. Check ends your turn at once, even with moves left. Kings are never captured. Checkmate wins as soon as it happens, and you win by mating whichever army your opponent commands at that moment.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Look</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>I gave Claude a few reference screenshots from a cosy train puzzle game: chunky toys, thick ink outlines, flat two-tone shading. The game borrows that feeling, not the pictures.</p>
+            <p>The camera looks down at a slant, so the board sits on the diagonal like a tabletop diorama. There are four seasons to switch between, and the clearing redraws itself with blossom, grass, autumn leaves or snow.</p>
+            <p>The pieces are real 3D shapes: turned profiles for the pawns and rooks, spheres, boxes, and a swept tube for the knight's neck. A tiny renderer draws each one once, shades it in three tones and inks the edges. There is no 3D library and no image file anywhere. The whole game is one HTML page.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Turncoat</h2>
+          </div>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>The armies swap and the board turns round</figcaption>
+              <img src="../img/writing/checkdeck/turncoat.webp" alt="Checkdeck mid-spin: the board lifted and turning on the tray with the banner Turncoat! The armies swap, in a snowy winter clearing." style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p class="figure-note">The board lifts, spins 180 degrees and drops, so your new army is always the one nearest you.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Feel</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Most of the iterations went into how it feels in the hand. You drag a piece and it hangs from your cursor by its head, swinging behind you like a pendulum, then lands with a little squash.</p>
+            <p>The deck lives on a wooden tray in the scene. The card you draw arcs from the deck to the pile and flips face up on the way, and little numbered counters tick off your moves as you make them.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Online</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>You can play the computer, pass one screen back and forth, or send a friend a room code.</p>
+            <p>The first version connected the two browsers directly, and it never once worked on my work laptop. The free relay servers it fell back on behind a VPN were dead. So the game now talks through a free public message broker, with a very small hand-written client. No server of my own, nothing to install.</p>
+            <p>The host's browser is the referee. It shuffles, draws and checks every move, and it never sends the order of the deck, so nobody can peek at the next card.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Bumps</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>It has had three names in one day. It started as Shufflemate, became Chuno for a few hours, and settled on Checkdeck.</p>
+            <p>The cards first had four coloured suits, which looked lovely and meant nothing. They are gone now. The number is the only thing on a card that matters.</p>
+            <p>And Crown used to let you choose one, two or three moves. There was never a good reason to pick fewer than three, so now it does something no other card can.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Where it landed</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Checkdeck is chess with a deck on the side: numbered move cards, Rest, Turncoat and Crown, in a toy forest that changes with the seasons, against the computer or a friend.</p>
+                        <p><a href="https://faooful.github.io/Checkdeck/" target="_blank" rel="noopener noreferrer">Play it here</a>.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <a href="index.html" class="pill-link">Back to writing</a>
+          </div>
+          <div class="section-col2"></div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
