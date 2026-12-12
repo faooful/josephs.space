@@ -885,6 +885,9 @@
 			});
 			const own = entry.link.cloneNode(false);
 			own.removeAttribute('data-cta');
+			if (a.kind === 'case') {
+				own.href = entry.link.href.replace(/(\.html)(?=$|#)/, '$1?own'); // the page itself would send us back here
+			}
 			own.className = 'mp-own';
 			own.textContent = a.kind === 'case' ? 'Open the case study on its own page' : 'Open the post on its own page';
 			box.append(own);
