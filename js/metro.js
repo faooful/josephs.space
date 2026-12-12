@@ -843,27 +843,104 @@
 				box.replaceChildren(more);
 				return;
 			}
+			const isCase = a.kind === 'case';
+			if (isCase) {
+				// a case study reads like a sheet: its first picture leads, the facts sit in a rail beside the lede,
+				// and each section's heading holds in that rail while its body scrolls past
+				box.classList.add('mp-case');
+				const facts = make('dl', 'mp-facts');
+				[['Year', entry.kicker], ['Company', entry.title], ['Focus', entry.meta]].forEach(([k, v]) => {
+					if (v) {
+						const row = make('div');
+						row.append(make('dt', '', k), make('dd', '', v));
+						facts.append(row);
+					}
+				});
+				box.append(facts);
+			}
 			if (a.lede) {
 				box.append(make('p', 'mp-lede', a.lede));
 			}
+			const first = isCase && a.parts.length ? a.parts[0].body.querySelector('img') : null;
+			if (first) {
+				const lead = make('figure', 'mp-lead');
+				first.loading = 'eager';
+				lead.append(first);
+				box.append(lead);
+			}
 			a.parts.forEach((p) => {
 				const part = make('div', 'mp-part');
+				const head = make('div', 'mp-part-rail');
 				if (p.head) {
-					part.append(make('h2', 'mp-part-head', p.head));
+					head.append(make('h2', 'mp-part-head', p.head));
 				}
-				part.append(...p.body.childNodes);
+				const copy = make('div', 'mp-part-copy');
+				copy.append(...p.body.childNodes);
+				if (isCase) {
+					part.append(head, copy);
+				} else {
+					part.append(...head.childNodes, ...copy.childNodes);
+				}
 				box.append(part);
 			});
 			const own = entry.link.cloneNode(false);
 			own.removeAttribute('data-cta');
+			if (a.kind === 'case') {
+				own.href = entry.link.href.replace(/(\.html)(?=$|#)/, '$1?own'); // the page itself would send us back here
+			}
 			own.className = 'mp-own';
 			own.textContent = a.kind === 'case' ? 'Open the case study on its own page' : 'Open the post on its own page';
 			box.append(own);
+			if (isCase) {
+				box.append(onward(entry));
+			}
 			if (!reduceQuery.matches) {
 				box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
 			}
 		});
 		return box;
+	}
+
+	// the end of a case study carries on down the line: the stops after this one, as big rows on the line itself,
+	// then round to the start, so finishing one story is the start of the next
+	function onward(entry) {
+		const stops = lineStops.case;
+		const k = stops.findIndex((item) => item.st.entries.includes(entry));
+		const rest = stops.slice(k + 1).concat(stops.slice(0, Math.max(k, 0))).filter((item) => {
+			const en = item.st.entries.find((x) => x.line === 'case');
+			return en && !en.soon && en.link && /^projects\/(?!projects\.html)/.test(en.link.getAttribute('href'));
+		});
+		const nav = make('nav', 'mp-onward');
+		nav.setAttribute('aria-label', 'Next on the Case Studies line');
+		const head = make('p', 'mp-onward-head');
+		head.append(lineKey('case'), make('span', '', 'Next on the line'));
+		nav.append(head);
+		const ul = make('ul');
+		rest.forEach((item) => {
+			const en = item.st.entries.find((x) => x.line === 'case');
+			const li = make('li');
+			const a = make('a', 'mp-onward-link');
+			a.href = hashFor({ item, line: 'case' });
+			a.append(make('i', 'mp-onward-stop'));
+			const words = make('span', 'mp-onward-words');
+			words.append(make('span', 'mp-onward-kicker', en.kicker || ''), make('span', 'mp-onward-title', item.st.label), make('span', 'mp-onward-meta', en.meta || ''));
+			a.append(words);
+			a.addEventListener('click', (e) => {
+				e.preventDefault();
+				const index = seqIndex(item, 'case');
+				if (reduceQuery.matches) {
+					go(index);
+					return;
+				}
+				const from = pageScroll.scrollTop;
+				pageScroll.scrollTo({ top: 0, behavior: 'smooth' });
+				setTimeout(() => go(index), Math.min(640, from / 8 + 160));
+			});
+			li.append(a);
+			ul.append(li);
+		});
+		nav.append(ul);
+		return nav;
 	}
 
 	// a note's whole text (its own Markdown, rendered by the site build), and its clip or picture
@@ -919,7 +996,7 @@
 		const ready = note ? null : articleFor(entry);
 		const href = entry.link ? entry.link.getAttribute('href') : '';
 		const index = /^writing\/?$/.test(href) ? 'write' : /^notes\/?$/.test(href) ? 'notes' : '';
-		if (entry.meta && !note) {
+		if (entry.meta && !note && !(ready && entry.line === 'case')) {
 			sec.append(make('p', 'mp-meta', entry.meta));
 		}
 		// a button only where the thing itself lives elsewhere: a site, a demo, the password-protected index
@@ -996,6 +1073,7 @@
 			const entries = s.item.st.entries.slice().sort((a, b) => (a.line === s.line ? -1 : b.line === s.line ? 1 : 0));
 			pageBody.replaceChildren(...entries.map((en, i) => entrySection(en, i === 0)));
 		}
+		pageBody.classList.toggle('is-case', s.line === 'case' && !!pageBody.querySelector('.mp-article'));
 		const stops = lineStops[s.line];
 		const k = stops.indexOf(s.item);
 		pageLine.replaceChildren();

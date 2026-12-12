@@ -555,3 +555,66 @@
 .st--deco { cursor: default; }
 .metro-page .metro-list section { display: block; }
 .metro-list .ml-ident { color: var(--home-secondary); font-size: 14px; margin: 0; }
+
+/* ---------- a case study as a sheet ----------
+   The case study is read in place, under its line. It widens past the reading column: the lead picture runs the full
+   width, the facts sit in a rail beside the lede, and every section's heading holds in that rail as its body scrolls. */
+.mp-body.is-case { max-width: 1160px; }
+.mp-body.is-case .mp-title { max-width: 22ch; }
+.mp-case {
+	column-gap: 48px;
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	margin-top: 40px;
+}
+.mp-case > * { grid-column: 2; }
+.mp-case > .mp-lead,
+.mp-case > .mp-onward { grid-column: 1 / -1; }
+.mp-case > .mp-facts { grid-column: 1; }
+.mp-lead { margin: 64px 0 0; }
+.mp-article .mp-lead img { border-radius: 16px; margin: 0; width: 100%; }
+.mp-facts { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 0; }
+.mp-facts dt { color: var(--home-muted); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.mp-facts dd { color: var(--home-primary); font-size: 15px; font-weight: 500; line-height: 1.4; margin: 4px 0 0; }
+.m-page .mp-case .mp-lede { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.35; margin: 0; max-width: 32ch; }
+.mp-case > .mp-part {
+	border-top: 1px solid var(--home-border);
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	margin-top: 80px;
+	padding-top: 24px;
+}
+.mp-part-rail { grid-column: 1; }
+.mp-part-copy { grid-column: 2; min-width: 0; }
+.m-page .mp-case .mp-part-head { color: var(--home-secondary); font-size: 15px !important; font-weight: 500; position: sticky; top: calc(var(--mp-head-h) + 24px); }
+.m-page .mp-case .mp-part-copy p,
+.m-page .mp-case .mp-part-copy li { color: var(--home-primary); }
+.mp-case .mp-part-copy img,
+.mp-case .mp-part-copy video { margin: 32px 0; width: 100%; }
+.mp-case > .mp-own { grid-column: 2; justify-self: start; }
+
+/* the line carries on below the story: the next stops, as rows on the line itself */
+.mp-onward { border-top: 1px solid var(--home-border); margin-top: 96px; padding-top: 32px; }
+.mp-onward-head { align-items: center; color: var(--home-secondary); display: flex; font-size: 13px; font-weight: 460; gap: 8px; margin: 0 0 16px; }
+.mp-onward-head .m-line-key { height: 14px; width: 28px; }
+.mp-onward ul { list-style: none; margin: 0; padding: 0; position: relative; }
+.mp-onward ul::before { background: var(--mp-line); border-radius: 4px; bottom: 44px; content: ''; left: 19px; position: absolute; top: 44px; width: 8px; }
+.m-page a.mp-onward-link.mp-onward-link { align-items: center; border-radius: 16px; display: flex; gap: 32px; padding: 20px 16px 20px 8px; position: relative; text-decoration: none; transition: background-color 0.2s ease; }
+.m-page a.mp-onward-link.mp-onward-link:hover { background: var(--home-row-hover); color: var(--home-primary); }
+.mp-onward-words { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.mp-onward-link:hover .mp-onward-words { transform: translateX(12px); }
+.mp-onward-stop { background: var(--map-station); border: 3px solid var(--home-primary); flex: none; height: 30px; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); width: 30px; }
+.mp-onward-link:hover .mp-onward-stop { transform: scale(1.2); }
+.mp-onward-words { display: flex; flex: 1; flex-direction: column; gap: 4px; }
+.mp-onward-kicker { color: var(--home-muted); font-size: 13px; }
+.mp-onward-title { color: var(--home-primary); font-size: clamp(28px, 4vw, 48px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.mp-onward-meta { color: var(--home-secondary); font-size: 15px; }
+
+@media (max-width: 860px) {
+	.mp-case { display: block; }
+	.mp-facts { flex-direction: row; flex-wrap: wrap; gap: 16px 32px; margin: 0 0 24px; }
+	.mp-case > .mp-part { display: block; margin-top: 56px; }
+	.m-page .mp-case .mp-part-head { margin-bottom: 16px; position: static; }
+	.mp-onward-title { font-size: 26px; }
+}
