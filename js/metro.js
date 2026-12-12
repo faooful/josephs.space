@@ -117,6 +117,7 @@
 			title: link ? link.textContent.trim() : textOf(li, '.ml-title'),
 			meta: textOf(li, '.ml-meta'),
 			kicker: li.dataset.kicker || '',
+			company: li.dataset.company || '',
 			link,
 			cta: link ? (link.dataset.cta || 'Open') : '',
 			soon: li.hasAttribute('data-soon'),
@@ -849,7 +850,7 @@
 				// and each section's heading holds in that rail while its body scrolls past
 				box.classList.add('mp-case');
 				const facts = make('dl', 'mp-facts');
-				[['Year', entry.kicker], ['Company', entry.title], ['Focus', entry.meta]].forEach(([k, v]) => {
+				[['Year', entry.kicker], ['Company', entry.company], ['Focus', entry.meta]].forEach(([k, v]) => {
 					if (v) {
 						const row = make('div');
 						row.append(make('dt', '', k), make('dd', '', v));
