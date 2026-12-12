@@ -929,7 +929,9 @@
 			a.className = 'mp-cta';
 			a.textContent = entry.cta;
 			if (a.target === '_blank') {
-				a.append(make('span', 'mp-cta-out', ' ↗'));
+				const out = make('span', 'mp-cta-out');
+				out.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+				a.append(out);
 			}
 			sec.append(a);
 		}
