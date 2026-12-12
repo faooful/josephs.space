@@ -1,92 +1,81 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <!-- read on the map, under its line; ?own keeps this page -->
     <script>if (!/[?&]own\b/.test(location.search)) location.replace('../#/case/hologram');</script>
-    <title>Joseph Williams — Product Designer</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="../css/main.css" type="text/css">
-    <link rel="stylesheet" href="../css/project-style.css?v=redesign" type="text/css">
-    <link rel="shortcut icon" href="../img/favicon-32x32.png" type="image/x-icon">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300&family=Martian+Mono:wght@200;400;800&display=swap');
-    </style>
+    <title>Hologram Case Study - Joseph Williams</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond&family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dither.css">
+    <link rel="stylesheet" href="../css/project-style.css?v=redesign">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="../js/dither.js"></script>
+    <script src="../js/helix.js"></script>
   </head>
-  <a class="top" href="#start">Back to top ⤴</a>
+  <body>
+    <div id="dither-header" class="dither-container"></div>
+    <div class="container">
 
-  <body class="grey-bg project-border">
-    <div id="start" class="header">
-        <div class="left-side">
-            <div class="navigation">
-                <img class="hat gelatine" src="../img/hat.png">
-                <a href="../">Joseph</a>
-                <a class="selected" href="projects.html">Projects</a>
-                <a href="https://faooful.github.io/book-club/">Reading ↗</a>
-            </div>
+      <section class="name-title">
+        <div class="section-col1">
+          <!-- Example: could be a label, icon, or left margin -->
         </div>
-        <div class="links">
-            <!-- <a class="dark" href="../cv/Joseph Williams - Product Designer Resume.pdf" target="_blank">Resume</a> -->
-            <a class="dark" href="https://www.linkedin.com/in/-jmw-/" target="_blank">LinkedIn</a>
-            <a class="dark" href="mailto:contact@josephwilliams.design">Email</a>
-            <a class="dark" href="https://twitter.com/_jmw_" target="_blank">Twitter / X</a>
+        <div class="section-col2 top">
+          <p class="bold">Joseph Korol</p>
+          <p>Product Designer</p>
         </div>
-    </div>  
+      </section>
 
-    <div class="project-container">
-        <h1 class="dark bold"><span class="project-accent project-accent-hologram">Reducing time to value.</span> Improving onboarding for an IoT connectivity platform.</h1>
-        
-        <div class="project-info">
-            <div class="info-container">
-                <div class="info-row">
-                    <label>Company</label>
-                    <span>Hologram</span>
-                </div>
-                <div class="info-row">
-                    <label>Timeline</label>
-                    <span>2020 - 2021</span>
-                </div>
-                <div class="info-row">
-                    <label>Role</label>
-                    <span>Senior Product Designer</span>
-                </div>
-                <div class="info-row">
-                    <label>Visit</label>
-                    <span><a href="https://hologram.io" target="_blank" rel="noopener noreferrer">Hologram.io</a></span>
-                </div>
-                <div class="info-row">
-                    <label>About</label>
-                    <span>I focused on giving new customers the right information, so that they can make better decisions when setting up their IoT fleet on Hologram. I also worked on internal team processes to ensure that the design team scales effectively.</span>
-                </div>
-            </div>
-
-            <div class="contents">
-                <h3>Contents</h3>
-                <a class="dark" href="#background">Background ↴</a>
-                <a class="dark" href="#discovery">Discovery ↴</a>
-                <a class="dark" href="#opp">Opportunities ↴</a>
-            </div>
+      <header>
+        <div class="space-container">
+          <div class="space">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+          </div>
         </div>
-        
+        <div class="cursor-container">
+          <svg class="header-shape" viewBox="0 0 24 24" width="24" height="24">
+            <path d="M18.464 16.929c.448.894-.55 1.819-1.409 1.304l-6.54-3.924a1 1 0 0 0-1.03 0l-6.54 3.924c-.858.515-1.857-.41-1.41-1.305l7.57-15.14a1 1 0 0 1 1.79 0z" fill="#45A329"/>
+          </svg>
+          <div class="cursor-label">Online</div>
+        </div>
+        <span><a href="../" class="pill-link">Back home</a></span>
+        <h1><span class="project-accent project-accent-hologram">Reducing time to value.</span> Improving onboarding for an IoT connectivity platform.</h1>
+      </header>
+      
+      <main>
         <section>
-            <h2 id="background" class="dark">Background</h2>
-            <p>What we are looking to solve:
-                <ol>
-                    <li>There is toil around qualifying customers. We ask questions via contact sales that doesn’t give give a good enough picture as to where customers are in their business and we then spend a tonne of time in email repeating more specific questions.</li>
-                    <li>Customers are not exposed to the value of Hologram when arriving on the dashboard. Speed of arriving at the dashboard is not the same as customers understanding our USP.</li>
-                    <li>Our communication with customers is fragmented and not tied to customer interaction.</li>
-                </ol>
-            </p>
+          <div class="section-col1">
+            <h2 id="background">Background</h2>
+          </div>
+          <div class="section-col2">
+            <p>What we are looking to solve:</p>
+            <ol>
+                <li>There is toil around qualifying customers. We ask questions via contact sales that doesn’t give give a good enough picture as to where customers are in their business and we then spend a tonne of time in email repeating more specific questions.</li>
+                <li>Customers are not exposed to the value of Hologram when arriving on the dashboard. Speed of arriving at the dashboard is not the same as customers understanding our USP.</li>
+                <li>Our communication with customers is fragmented and not tied to customer interaction.</li>
+            </ol>
             <p>Four pillars of the business (Product, Marketing, Growth and Sales) indicated that the path to sign up for customers was confusing. Customers enter the funnel from multiple different routes, and based on where they enter from (Contact sales, the store, sign up), we have differing information about them and a different introduction to Hologram.</p>
             <p>From looking through Full Story and watching new customers convert from sign up to landing on the dashboard there was a clear repeating pattern. Customers are faced with additional steps to ‘unlock’ Hologram.</p>
             <p>Watching back sessions, you see the customer visit each of the tabs of the dashboard to see what content lives beneath them only to find them unpopulated. This creates a bad experience as in our haste to get customers into the dashboard, we are back loading a lot of the important information and tasks we need the customer to answer and do.</p>
             <p>To kick this off, we mapped out the existing journey of onboarding into the Hologram dashboard. By also including the steps outside of what happens on dashboard.hologram.io, it starts to give a clearer picture of the real experience of singing up to Hologram.</p>
             <img class="project-img" src="../img/hologram/1.png" alt="">
             <img class="project-img" src="../img/hologram/2.png" alt="">
+            <p>Visit <a href="https://hologram.io" target="_blank" rel="noopener noreferrer">Hologram.io</a>.</p>
+          </div>
         </section>
 
         <section>
-            <h2 id="discovery" class="dark">Discovery</h2>
+          <div class="section-col1">
+            <h2 id="discovery">Discovery</h2>
+          </div>
+          <div class="section-col2">
             <p>In early November we organized a sprint as an opportunity for all stakeholders to get together and discuss the findings and present material related to how their segment currently interacts with new customers.</p>
             <img class="project-img" src="../img/hologram/3.png" alt="">
             <p>Each department presented a lightning talk. A quick informative presentation outlying how their department interacts with the onboarding process.</p>
@@ -94,10 +83,14 @@
             <img class="project-img" src="../img/hologram/4.png" alt="">
             <img class="project-img" src="../img/hologram/5.png" alt="">
             <img class="project-img" src="../img/hologram/6.png" alt="">
+          </div>
         </section>
 
         <section>
-            <h2 id="opp" class="dark">Opportunities</h2>
+          <div class="section-col1">
+            <h2 id="opp">Opportunities</h2>
+          </div>
+          <div class="section-col2">
             <p>Creating purposeful friction for the customer can lead to a better overall first experience of Hologram. As explored in sections above, we currently present required steps to get fully onboarded into the dashboard after a customer has created an account.</p>
             <img class="project-img" src="../img/hologram/7.png" alt="">
             <img class="project-img" src="../img/hologram/8.png" alt="">
@@ -105,7 +98,18 @@
             <img class="project-img" src="../img/hologram/10.png" alt="">
             <img class="project-img" src="../img/hologram/11.png" alt="">
             <img class="project-img" src="../img/hologram/12.png" alt="">
+          </div>
         </section>
+
+        <section>
+          <div class="section-col1">
+            <a href="../" class="pill-link">Back home</a>
+          </div>
+          <div class="section-col2">
+            <!-- Empty column -->
+          </div>
+        </section>
+      </main>
     </div>
   </body>
 </html>
