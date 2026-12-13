@@ -93,7 +93,7 @@
 	if (newest.length && noteList) {
 		noteList.replaceChildren(...newest.map((n) => noteLi('note-' + n.slug, [n.when, n.project].filter(Boolean).join(' \u00b7 '),
 			shortLabel(n.label || n.title || n.project || n.whenShort), 'notes/#' + n.slug, 'Open on the notes page', n.title || n.text, n.title ? n.text : '', n.image, n.alt, n.slug)),
-		noteLi('all-notes', '', 'All notes', 'notes/', 'Read all notes', 'All notes', 'Every note, newest first.', '', ''));
+		noteLi('all-notes', '', 'All notes', 'notes/', 'Read all notes', 'All notes', 'Every note, newest first and by project.', '', ''));
 		const stops = NOTE_SLOTS.slice(0, newest.length + 1);
 		stops.forEach((slot, i) => {
 			PLACES[i < newest.length ? 'note-' + newest[i].slug : 'all-notes'] = slot;
@@ -1024,6 +1024,14 @@
 		}
 		if (index) {
 			sec.append(indexList(index));
+		}
+		// the map holds only the newest notes: the notes page has every one, by project
+		if (index === 'notes' && entry.link) {
+			const a = entry.link.cloneNode(false);
+			a.removeAttribute('data-cta');
+			a.className = 'mp-cta';
+			a.textContent = 'Every note, by project';
+			sec.append(a);
 		}
 		return sec;
 	}

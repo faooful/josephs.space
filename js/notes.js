@@ -62,78 +62,184 @@
 	window.siteNotes = { ready, root };
 
 	// ---------- the /notes page ----------
-	const feedEl = document.getElementById('notes-feed');
-	if (!feedEl) {
+	// The 3 newest notes in full, then one little line per project with its notes as stations, oldest on the
+	// left and newest on the right. A station opens its note under the line. /notes/#slug (the map links here
+	// that way) opens that note.
+	const latestEl = document.getElementById('notes-latest');
+	const projectsEl = document.getElementById('notes-projects');
+	if (!latestEl || !projectsEl) {
 		return;
 	}
 
-	function span(cls, text) {
-		const s = document.createElement('span');
-		s.className = cls;
-		if (text) {
-			s.textContent = text;
+	function make(tag, cls, text) {
+		const n = document.createElement(tag);
+		if (cls) {
+			n.className = cls;
 		}
-		return s;
+		if (text) {
+			n.textContent = text;
+		}
+		return n;
 	}
 
-	function noteItem(n) {
-		const li = document.createElement('li');
-		li.className = 'notes-item';
-		li.id = n.slug;
-		const meta = span('writing-list-date');
-		const time = document.createElement('time');
-		time.dateTime = n.date;
-		time.textContent = n.when;
-		meta.append(time);
-		if (n.project) {
-			meta.append(' · ' + n.project);
-		}
-		li.append(meta);
-		if (n.title) {
-			li.append(span('writing-list-title', n.title));
-		}
-		const text = document.createElement('div');
-		text.className = 'notes-text';
-		text.innerHTML = n.html; // the note's own Markdown, rendered by the site build from a file in this repo
-		li.append(text);
+	function media(n, cls) {
 		if (n.video) {
 			// a short clip: plays muted on a loop like a gif, with the note's image as its poster
-			const video = document.createElement('video');
-			video.className = 'notes-img';
+			const video = make('video', cls);
 			video.src = n.video;
 			if (n.image) {
 				video.poster = n.image;
 			}
 			video.muted = true;
-			video.autoplay = true;
+			video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 			video.loop = true;
 			video.playsInline = true;
 			video.preload = 'metadata';
 			video.setAttribute('aria-label', n.alt);
-			li.append(video);
-		} else if (n.image) {
-			const img = document.createElement('img');
-			img.className = 'notes-img';
+			return video;
+		}
+		if (n.image) {
+			const img = make('img', cls);
 			img.src = n.image;
 			img.alt = n.alt;
 			img.loading = 'lazy';
 			img.decoding = 'async';
-			li.append(img);
+			return img;
 		}
+		return null;
+	}
+
+	function meta(n, withProject) {
+		const p = make('p', 'np-meta');
+		const time = make('time', '', n.when);
+		time.dateTime = n.date;
+		p.append(time);
+		if (withProject && n.project) {
+			p.append(' · ' + n.project);
+		}
+		return p;
+	}
+
+	function body(n) {
+		const text = make('div', 'np-text');
+		text.innerHTML = n.html; // the note's own Markdown, rendered by the site build from a file in this repo
+		return text;
+	}
+
+	const nameOf = (n) => n.title || n.label || n.project || n.when;
+	const stationName = (n) => {
+		const t = n.label || n.title || n.project || n.whenShort;
+		return t.length > 22 ? t.slice(0, 21).trimEnd() + '…' : t;
+	};
+	const monthYear = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4);
+	function between(first, last) { // dates of a project's oldest and newest notes -> "Oct to Nov 2026"
+		const a = monthYear(first);
+		const b = monthYear(last);
+		if (a === b) {
+			return b;
+		}
+		return first.slice(0, 4) === last.slice(0, 4) ? a.split(' ')[0] + ' to ' + b : a + ' to ' + b;
+	}
+
+	function latestCard(n) {
+		const li = make('li', 'np-card');
+		const m = media(n, 'np-card-media');
+		if (m) {
+			li.append(m);
+		}
+		li.append(meta(n, true), make('h3', 'np-card-title', nameOf(n)), body(n));
 		return li;
 	}
 
-	ready.then((notes) => {
-		feedEl.append(...notes.map(noteItem));
-		document.getElementById('notes-empty').hidden = notes.length > 0;
-		feedEl.setAttribute('aria-busy', 'false');
-		// a link to one note (/notes/#slug, from the map): go to it once the images above it have their size
-		const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-		if (target) {
-			const above = [...feedEl.querySelectorAll('img')].filter((img) => target.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING);
-			above.forEach((img) => { img.loading = 'eager'; });
-			Promise.all(above.map((img) => (img.complete ? null : new Promise((done) => { img.onload = img.onerror = done; }))))
-				.then(() => target.scrollIntoView());
+	const rows = [];
+	function projectRow(name, list, index) { // list: newest first
+		const row = make('section', 'np-row');
+		row.id = 'project-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'notes');
+		const head = make('div', 'np-row-head');
+		const h = make('h3', '', name);
+		h.id = row.id + '-name';
+		row.setAttribute('aria-labelledby', h.id);
+		head.append(h, make('p', 'np-meta', list.length + (list.length === 1 ? ' note · ' : ' notes · ') + between(list[list.length - 1].date, list[0].date)));
+		const track = make('div', 'np-track');
+		const stops = make('ol', 'np-stops');
+		const open = make('div', 'np-open');
+		open.id = 'np-open-' + index;
+		open.hidden = true;
+		const buttons = [];
+		list.slice().reverse().forEach((n) => {
+			const li = make('li');
+			const b = make('button', 'np-stop');
+			b.type = 'button';
+			b.id = n.slug;
+			b.setAttribute('aria-expanded', 'false');
+			b.setAttribute('aria-controls', open.id);
+			b.append(make('span', 'np-glyph'), make('span', 'np-label', stationName(n)));
+			b.addEventListener('click', () => show(b.getAttribute('aria-expanded') === 'true' ? null : n, true));
+			li.append(b);
+			stops.append(li);
+			buttons.push([n, b]);
+		});
+		track.append(stops);
+		row.append(head, track, open);
+
+		function show(n, fromClick) {
+			buttons.forEach(([x, b]) => {
+				b.setAttribute('aria-expanded', String(x === n));
+				b.classList.toggle('is-current', x === n);
+			});
+			open.replaceChildren();
+			open.hidden = !n;
+			if (n) {
+				open.append(meta(n, false), make('h4', 'np-open-title', nameOf(n)), body(n));
+				const m = media(n, 'np-open-media');
+				if (m) {
+					open.append(m);
+				}
+			}
+			if (fromClick) {
+				history.replaceState(null, '', n ? '#' + n.slug : location.pathname + location.search);
+			}
 		}
+		rows.push({ row, track, buttons, show });
+		return row;
+	}
+
+	function openFromHash() {
+		const slug = decodeURIComponent(location.hash.slice(1));
+		const hit = slug && rows.find((r) => r.buttons.some(([n]) => n.slug === slug));
+		if (!hit) {
+			return;
+		}
+		const [n, b] = hit.buttons.find(([x]) => x.slug === slug);
+		hit.show(n, false);
+		b.scrollIntoView({ block: 'nearest', inline: 'center' });
+		hit.row.scrollIntoView({ block: 'start' });
+	}
+
+	ready.then((notes) => {
+		document.getElementById('notes-count').textContent = notes.length ? String(notes.length) : '';
+		document.getElementById('notes-empty').hidden = notes.length > 0;
+		if (!notes.length) {
+			return;
+		}
+		latestEl.append(...notes.slice(0, 3).map(latestCard));
+		document.getElementById('notes-latest-sec').hidden = false;
+
+		// projects in the order of their newest note; notes with no project go together at the end
+		const groups = new Map();
+		notes.forEach((n) => {
+			const key = n.project || '';
+			if (!groups.has(key)) {
+				groups.set(key, []);
+			}
+			groups.get(key).push(n);
+		});
+		const keys = [...groups.keys()].filter(Boolean).concat(groups.has('') ? [''] : []);
+		projectsEl.append(...keys.map((k, i) => projectRow(k || 'Other notes', groups.get(k), i)));
+		document.getElementById('notes-projects-sec').hidden = false;
+		// a long line starts scrolled to its newest stations
+		rows.forEach((r) => { r.track.scrollLeft = r.track.scrollWidth; });
+		openFromHash();
+		addEventListener('hashchange', openFromHash);
 	});
 })();

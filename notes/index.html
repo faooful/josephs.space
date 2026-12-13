@@ -4,34 +4,43 @@
     <meta charset="UTF-8">
     <title>Notes - Joseph Korol</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Short notes on what Joseph Korol is making, newest first and by project.">
     <link rel="shortcut icon" href="../img/favicon-32x32.png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/project-style.css?v=redesign">
-    <link rel="stylesheet" href="../css/notes.css">
-    <script src="../js/notes.js" defer></script>
+    <link rel="stylesheet" href="../css/notes.css?v=lines">
+    <script src="../js/notes.js?v=lines" defer></script>
   </head>
-  <body class="writing-page writing-index-page notes-page">
-    <div class="container">
-      <header class="writing-hero">
-        <span><a href="../" class="pill-link">Back home</a></span>
-        <p class="writing-kicker">Notes</p>
-        <h1>Short notes on what I'm making, newest first.</h1>
+  <body class="home-page notes-page">
+    <div class="np-bar">
+      <a href="../" class="np-pill">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Map</span>
+      </a>
+      <p class="np-where"><span class="np-key" aria-hidden="true"></span>Notes <span class="np-count" id="notes-count"></span></p>
+    </div>
+
+    <main class="np-main">
+      <header class="np-head">
+        <p class="np-kicker"><span class="np-key" aria-hidden="true"></span>Notes</p>
+        <h1>Short notes on what I'm making.</h1>
       </header>
 
-      <main>
-        <section>
-          <div class="section-col1"></div>
-          <div class="section-col2">
-            <!-- Filled from notes/index.json by js/notes.js. To add a note, see the README. -->
-            <ol class="notes-feed" id="notes-feed" aria-label="Notes, newest first" aria-busy="true"></ol>
-            <p class="notes-empty" id="notes-empty" hidden>No notes yet.</p>
-            <noscript><p class="notes-empty">The notes need JavaScript to show.</p></noscript>
-          </div>
-        </section>
-      </main>
-    </div>
+      <!-- Filled from notes/index.json by js/notes.js. To add a note, see the README. -->
+      <section class="np-sec" aria-labelledby="np-latest" id="notes-latest-sec" hidden>
+        <h2 id="np-latest">Latest</h2>
+        <ol class="np-latest" id="notes-latest"></ol>
+      </section>
+
+      <section class="np-sec" aria-labelledby="np-projects" id="notes-projects-sec" hidden>
+        <h2 id="np-projects">By project <span>newest on the right</span></h2>
+        <div class="np-projects" id="notes-projects"></div>
+      </section>
+
+      <p class="np-empty" id="notes-empty" hidden>No notes yet.</p>
+      <noscript><p class="np-empty">The notes need JavaScript to show.</p></noscript>
+    </main>
   </body>
 </html>

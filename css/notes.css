@@ -1,74 +1,301 @@
-/* /notes: the writing index's type and rhythm (project-style.css), as one column of short notes. */
-.notes-feed {
-	display: grid;
-	gap: 24px;
-	list-style: none;
+/* /notes: the 3 newest notes, then one little line per project with its notes as stations.
+   Colours and type are the map's (the --home-* tokens in main.css, light and dark). */
+.notes-page {
+	--np-line: #45A329;
+	--np-card: #ffffff;
+	--np-new: rgba(69, 163, 41, 0.08);
+	--np-grid: rgba(22, 22, 22, 0.035);
+	background-image: linear-gradient(var(--np-grid) 1px, transparent 1px), linear-gradient(90deg, var(--np-grid) 1px, transparent 1px);
+	background-size: 80px 80px;
+}
+
+@media (prefers-color-scheme: dark) {
+	.notes-page {
+		--np-card: #1a1a19;
+		--np-new: rgba(69, 163, 41, 0.12);
+		--np-grid: rgba(241, 241, 237, 0.03);
+	}
+}
+
+.notes-page p,
+.notes-page h1,
+.notes-page h2,
+.notes-page h3,
+.notes-page h4 {
 	margin: 0;
-	max-width: 720px;
 	padding: 0;
 }
 
-.notes-item {
-	display: grid;
+/* the bar: back to the map, and which line this is */
+.np-bar {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	padding: 20px 24px;
+}
+
+.np-pill {
+	align-items: center;
+	background: var(--np-card);
+	border: 1px solid var(--home-border);
+	border-radius: 999px;
+	color: var(--home-primary);
+	display: inline-flex;
+	font-size: 13px;
+	font-weight: 500;
+	gap: 4px;
+	height: 36px;
+	padding: 0 16px 0 12px;
+	text-decoration: none;
+}
+
+.np-pill:hover { border-color: var(--home-focus); }
+.np-pill:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
+
+.np-where,
+.np-kicker {
+	align-items: center;
+	color: var(--home-primary);
+	display: flex;
+	font-size: 13px;
+	font-weight: 500;
 	gap: 8px;
+}
+
+.np-kicker { color: var(--home-secondary); }
+.np-count { color: var(--home-muted); font-variant-numeric: tabular-nums; }
+
+/* a little piece of the green line with a diamond on it */
+.np-key {
+	background: linear-gradient(var(--np-line), var(--np-line)) center / 100% 4px no-repeat;
+	display: inline-block;
+	flex: none;
+	height: 12px;
 	position: relative;
+	width: 24px;
 }
 
-.notes-item + .notes-item {
-	padding-top: 24px;
-}
-
-.notes-item + .notes-item::before {
-	background: var(--project-border);
+.np-key::after {
+	background: var(--home-bg);
+	border: 2px solid var(--home-primary);
+	box-sizing: border-box;
 	content: "";
-	height: 1px;
-	left: 0;
+	height: 8px;
+	left: 8px;
 	position: absolute;
-	right: 0;
-	top: 0;
+	top: 2px;
+	transform: rotate(45deg);
+	width: 8px;
 }
 
-.notes-item:target .writing-list-date {
-	color: var(--project-secondary);
+.np-main {
+	display: flex;
+	flex-direction: column;
+	gap: 48px;
+	margin: 0 auto;
+	max-width: 1040px;
+	padding: 40px 24px 96px;
 }
 
-.notes-text {
-	max-width: 62ch;
+.np-head { display: flex; flex-direction: column; gap: 12px; }
+
+.notes-page .np-head h1 {
+	color: var(--home-primary);
+	font-size: clamp(30px, 4.6vw, 48px);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.08;
+	text-wrap: balance;
 }
 
-.notes-page .notes-text p,
-.notes-page .notes-empty {
-	margin: 0 !important;
-	max-width: none;
-	padding: 0 !important;
+.np-sec { display: flex; flex-direction: column; gap: 16px; }
+.np-sec[hidden] { display: none; }
+
+.notes-page .np-sec h2 {
+	color: var(--home-primary);
+	font-size: 15px;
+	font-weight: 600;
 }
 
-.notes-page .notes-text p + p {
-	margin-top: 8px !important;
-}
+.notes-page .np-sec h2 span { color: var(--home-muted); font-weight: 400; }
+.notes-page .np-sec h2 span::before { content: "· "; }
 
-.notes-text a {
-	color: var(--project-primary);
+.notes-page .np-meta { color: var(--home-secondary); font-size: 13px; font-weight: 400; }
+
+.np-text { color: var(--home-primary); font-size: 15px; font-weight: 400; line-height: 1.55; max-width: 62ch; }
+.notes-page .np-text p { font-weight: 400; }
+.notes-page .np-text p + p { margin-top: 8px; }
+
+.np-text a {
+	color: var(--home-primary);
 	text-decoration: underline;
-	text-decoration-color: var(--project-border);
+	text-decoration-color: var(--home-border);
 	text-underline-offset: 3px;
 }
 
-.notes-text a:hover {
-	text-decoration-color: var(--project-primary);
+.np-text a:hover { text-decoration-color: var(--home-primary); }
+
+/* Latest: three cards in a row; on a phone, a row to swipe */
+.np-latest {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	list-style: none;
+	margin: 0;
+	padding: 0;
 }
 
-.notes-img {
-	border: 1px solid var(--project-border);
+.np-card {
+	align-content: start;
+	background: var(--np-card);
+	border: 1px solid var(--home-border);
+	border-radius: 12px;
+	display: grid;
+	gap: 8px;
+	padding: 14px;
+}
+
+.np-card:first-child { background: var(--np-new); }
+
+.notes-page .np-card-title,
+.notes-page .np-open-title {
+	color: var(--home-primary);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.np-card-media,
+.np-open-media {
+	aspect-ratio: 16 / 10;
+	background: var(--home-row-hover);
+	border: 1px solid var(--home-border);
 	border-radius: 8px;
 	box-sizing: border-box;
 	display: block;
-	height: auto;
-	margin-top: 4px;
-	max-width: 100%;
-	width: 480px;
+	object-fit: cover;
+	width: 100%;
 }
 
-.notes-page .notes-empty {
-	color: var(--project-secondary) !important;
+.np-card-media { margin-bottom: 4px; }
+
+/* By project: a name, then its line */
+.np-projects { border-bottom: 1px solid var(--home-border); }
+
+.np-row {
+	align-items: center;
+	border-top: 1px solid var(--home-border);
+	display: grid;
+	gap: 8px 24px;
+	grid-template-columns: 180px minmax(0, 1fr);
+	padding: 16px 0;
+}
+
+.np-row-head { display: flex; flex-direction: column; gap: 2px; }
+
+.notes-page .np-row-head h3 {
+	color: var(--home-primary);
+	font-size: 16px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.np-track { overflow-x: auto; scrollbar-width: thin; }
+
+.np-stops {
+	box-sizing: border-box;
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	list-style: none;
+	margin: 0;
+	min-width: 100%;
+	padding: 0 4px;
+	position: relative;
+	width: max-content;
+}
+
+.np-stops::before {
+	background: var(--np-line);
+	border-radius: 3px;
+	content: "";
+	height: 6px;
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 16px;
+}
+
+.np-stop {
+	align-items: center;
+	background: none;
+	border: 0;
+	border-radius: 8px;
+	color: var(--home-secondary);
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	font: inherit;
+	font-size: 13px;
+	gap: 10px;
+	min-height: 44px;
+	min-width: 72px;
+	padding: 12px 8px 6px;
+	position: relative;
+	white-space: nowrap;
+}
+
+.np-glyph {
+	background: var(--home-bg);
+	border: 3px solid var(--home-primary);
+	box-sizing: border-box;
+	height: 14px;
+	transform: rotate(45deg);
+	transition: transform 140ms ease;
+	width: 14px;
+}
+
+.np-stop:hover { color: var(--home-primary); }
+.np-stop:hover .np-glyph { transform: rotate(45deg) scale(1.15); }
+.np-stop:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
+.np-stop.is-current { color: var(--home-primary); font-weight: 600; }
+.np-stop.is-current .np-glyph { border-color: var(--np-line); transform: rotate(45deg) scale(1.3); }
+
+/* the open note, under its line */
+.np-open {
+	background: var(--np-card);
+	border: 1px solid var(--home-border);
+	border-radius: 12px;
+	display: grid;
+	gap: 8px;
+	grid-column: 2;
+	justify-self: end;
+	max-width: 520px;
+	padding: 16px;
+	width: 100%;
+}
+
+.np-open[hidden] { display: none; }
+.np-open-media { margin-top: 4px; }
+
+.np-empty { color: var(--home-secondary); }
+
+@media (max-width: 640px) {
+	.np-bar { padding: 16px; }
+	.np-main { gap: 36px; padding: 24px 16px 64px; }
+	.np-latest {
+		display: flex;
+		margin: 0 -16px;
+		overflow-x: auto;
+		padding: 0 16px 4px;
+		scroll-snap-type: x mandatory;
+	}
+	.np-card { flex: none; scroll-snap-align: start; width: min(280px, 80vw); }
+	.np-row { grid-template-columns: minmax(0, 1fr); }
+	.np-stops { justify-content: flex-start; }
+	.np-open { grid-column: 1; justify-self: stretch; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.np-glyph { transition: none; }
 }
