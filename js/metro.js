@@ -764,6 +764,7 @@
 					c.poster = abs(n.getAttribute('poster'));
 				}
 				c.muted = true;
+				c.defaultMuted = true; // kept as an attribute, so copies of this video start muted too
 				c.loop = true;
 				c.playsInline = true;
 				c.autoplay = !reduceQuery.matches;
@@ -821,7 +822,10 @@
 					parts.push({ head: head ? head.textContent.trim() : '', body: bodyEl });
 				});
 				return parts.length ? { kind, lede, parts } : null;
-			}).catch(() => null));
+			}).catch(() => {
+				articles.delete(href); // a failed read is tried again on the next visit, not remembered
+				return null;
+			}));
 		}
 		return articles.get(href);
 	}
@@ -829,7 +833,10 @@
 	function articleBox(entry, ready) {
 		const box = make('div', 'mp-article is-loading');
 		box.setAttribute('aria-busy', 'true');
-		ready.then((a) => {
+		ready.then((cached) => {
+			// the parsed article is kept for later visits, so each visit builds from its own copy:
+			// moving the cached nodes into this box would leave the next visit with empty sections
+			const a = cached && { ...cached, parts: cached.parts.map((p) => ({ head: p.head, body: p.body.cloneNode(true) })) };
 			box.classList.remove('is-loading');
 			box.removeAttribute('aria-busy');
 			if (!box.isConnected && !box.parentNode) {
