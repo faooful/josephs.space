@@ -1145,6 +1145,13 @@
 		return seq.findIndex((s) => s.line === m[1] && s.line !== 'hub' && s.item.st.id === m[2]);
 	}
 
+	// stations are pages to a reader, so each one opened is counted as one (analytics.js)
+	function countView(s) {
+		if (window.siteStats) {
+			window.siteStats.view('/' + hashFor(s), s.line === 'hub' ? 'About' : LINE_NAMES[s.line] + ': ' + s.item.st.label);
+		}
+	}
+
 	function setMapInert(on) {
 		[view, ident, dock].forEach((n) => {
 			n.inert = on;
@@ -1159,6 +1166,7 @@
 		cur = index;
 		const s = seq[index];
 		busy = true;
+		countView(s);
 		endIntro();
 		page.hidden = false;
 		setMapInert(true);
@@ -1244,6 +1252,7 @@
 		const was = track;
 		cur = index;
 		history.replaceState({ mp: true }, '', hashFor(s));
+		countView(s);
 		const quick = reduceQuery.matches;
 		// the page's words swap with a short slide in the direction of travel
 		const swap = () => {
