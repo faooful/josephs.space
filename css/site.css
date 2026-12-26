@@ -114,6 +114,7 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .row a,
 .row .ml-title { color: inherit; font-weight: 500; text-decoration: none; }
 .row b { font-weight: 500; }
+.rows a { text-wrap: balance; }
 .row a span { display: none; } /* a post's row shows its short title; the map uses the whole one */
 .row a::after,
 .cover a::after { content: ''; inset: 0; position: absolute; } /* the link covers its row or card */
