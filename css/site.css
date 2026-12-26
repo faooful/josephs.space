@@ -124,7 +124,7 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .row--said .ml-title { flex: 0 0 184px; }
 
 /* a case study's company logo, on a white tile so every mark reads in light and dark */
-.row--logo { align-items: center; gap: 12px; padding: 12px 0 12px 44px; }
+.row--logo { align-items: center; gap: 12px; padding: 12px 0 12px 48px; }
 .page-head .bio-copy { margin-top: 12px; }
 .row--logo .row-end { margin-left: auto; }
 .logo { background: #fff; border: 1px solid var(--site-line); border-radius: 8px; box-sizing: border-box; height: 32px; left: 0; object-fit: contain; padding: 4px; position: absolute; top: calc(50% - 16px); width: 32px; }
