@@ -15,13 +15,16 @@
     <script src="../js/notes.js" defer></script>
   </head>
   <body class="writing-page writing-index-page notes-page">
+    <script>
+      // Notes now sit in Writing with the posts: /notes and /notes/#a-note go on to the same place there.
+      location.replace('../writing/' + location.hash);
+    </script>
     <div class="site-bar">
       <a class="site-hat" href="../" aria-label="Joseph Korol, home"><img src="../img/hat.png" width="28" height="28" alt=""></a>
       <nav class="site-nav" aria-label="Pages">
         <a href="../#projects">Projects</a>
         <a href="../#work">Work</a>
-        <a href="../writing/">Writing</a>
-        <a href="./" aria-current="page">Notes</a>
+        <a href="../writing/" aria-current="page">Writing</a>
       </nav>
       <nav class="view-toggle" aria-label="View">
         <a href="../#site" aria-current="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Site</a>
@@ -31,20 +34,9 @@
 
     <div class="container">
       <header class="writing-hero">
-        <h1>Short notes on what I'm making, newest first.</h1>
+        <h1>Notes now sit in <a href="../writing/">Writing</a>, with the posts.</h1>
       </header>
 
-      <main>
-        <section>
-          <div class="section-col1"></div>
-          <div class="section-col2">
-            <!-- Filled from notes/index.json by js/notes.js. To add a note, see the README. -->
-            <ol class="notes-feed" id="notes-feed" aria-label="Notes, newest first" aria-busy="true"></ol>
-            <p class="notes-empty" id="notes-empty" hidden>No notes yet.</p>
-            <noscript><p class="notes-empty">The notes need JavaScript to show.</p></noscript>
-          </div>
-        </section>
-      </main>
     </div>
   </body>
 </html>

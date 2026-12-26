@@ -1,74 +1,75 @@
-/* /notes: the writing index's type and rhythm (project-style.css), as one column of short notes. */
-.notes-feed {
+/* /writing: short notes sit among the posts as rows of their own (js/notes.js). A post is its title and month, and
+   opens; a note is shown whole, its sentence or two over a modest picture or clip, and is not a link itself.
+   Loaded before site.css, so each rule here names the page. */
+
+/* the posts' titles carry a little more weight than the notes' words */
+.writing-index-page .rows .row:not(.row--note) b { font-weight: 600; }
+
+.writing-index-page .rows .row--note {
+	align-items: flex-start;
+	padding: 16px 0 20px;
+}
+
+.writing-index-page .row--note .note-body {
 	display: grid;
-	gap: 24px;
-	list-style: none;
-	margin: 0;
-	max-width: 720px;
-	padding: 0;
+	flex: 1;
+	gap: 12px;
+	min-width: 0;
 }
 
-.notes-item {
-	display: grid;
-	gap: 8px;
-	position: relative;
-}
-
-.notes-item + .notes-item {
-	padding-top: 24px;
-}
-
-.notes-item + .notes-item::before {
-	background: var(--project-border);
-	content: "";
-	height: 1px;
-	left: 0;
-	position: absolute;
-	right: 0;
-	top: 0;
-}
-
-.notes-item:target .writing-list-date {
-	color: var(--project-secondary);
-}
-
-.notes-text {
-	max-width: 62ch;
-}
-
-.notes-page .notes-text p,
-.notes-page .notes-empty {
+.writing-index-page main .row--note .note-title {
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 1.5 !important;
 	margin: 0 !important;
-	max-width: none;
+}
+
+.writing-index-page .row--note .note-text { max-width: 60ch; }
+
+.writing-index-page main .row--note .note-text p {
+	color: var(--site-text);
+	font-size: 16px !important;
+	line-height: 1.55 !important;
+	margin: 0 !important;
 	padding: 0 !important;
 }
 
-.notes-page .notes-text p + p {
-	margin-top: 8px !important;
-}
+.writing-index-page main .row--note .note-text p + p { margin-top: 8px !important; }
 
-.notes-text a {
-	color: var(--project-primary);
+.writing-index-page .row--note .note-text a {
+	color: inherit;
 	text-decoration: underline;
-	text-decoration-color: var(--project-border);
+	text-decoration-color: var(--site-soft);
 	text-underline-offset: 3px;
 }
 
-.notes-text a:hover {
-	text-decoration-color: var(--project-primary);
-}
+/* a note's own links are only its words: not the row-wide links of a post's row */
+.writing-index-page .row--note .note-text a::after { content: none; }
+.writing-index-page .row--note .note-text a span { display: inline; }
+.writing-index-page .row--note .note-text a { font-weight: 400; }
 
-.notes-img {
-	border: 1px solid var(--project-border);
-	border-radius: 8px;
+.writing-index-page .row--note .note-text a:hover { text-decoration-color: var(--site-text); }
+.writing-index-page .row--note .note-text a:focus-visible { border-radius: 4px; outline: 3px solid var(--site-text); outline-offset: 2px; }
+
+.writing-index-page .row--note .note-pic {
+	aspect-ratio: auto;
+	background: var(--site-fill);
+	border: 1px solid var(--site-line);
+	border-radius: 10px;
 	box-sizing: border-box;
 	display: block;
 	height: auto;
-	margin-top: 4px;
+	max-height: 260px;
 	max-width: 100%;
-	width: 480px;
+	object-fit: cover;
+	width: 360px;
 }
 
-.notes-page .notes-empty {
-	color: var(--project-secondary) !important;
+.writing-index-page .row--note .row-end { padding-top: 1px; }
+
+/* a link to one note lands on it: its date says which */
+.writing-index-page .row--note:target .row-end { color: var(--site-text); font-weight: 500; }
+
+@media (max-width: 720px) {
+	.writing-index-page .row--note .note-pic { max-height: 220px; width: 100%; }
 }
