@@ -6,7 +6,7 @@ Joseph Korol's site, served by GitHub Pages from `master`. Plain HTML, CSS and J
 
 The home page has two views, switched in the top bar: Site, a normal page, and Map, the metro map. New visitors get Site; the last choice is remembered in the browser. `/#site` and `/#map` link straight to one.
 
-Both come from the same list in `index.html` (`#metro-list`). Each `li[data-station]` is an item on the page and a station on the map: its first link's text is the station's title, `.ml-meta` its description, and `data-kicker`, `data-cta`, `data-preview` and the rest fill the station's page. The page can show items in any order; the map takes its order from `PLACES` in `js/metro.js`, and an item without a place there shows only on the page. Picture covers and looping clips live in `img/covers/` (clips: H.264, no audio, with their first frame as the poster).
+Both come from the same list in `index.html` (`#metro-list`). Each `li[data-station]` is an item on the page and a station on the map: its first link's text is the station's title, `.ml-meta` its description, and `data-kicker`, `data-cta`, `data-preview` and the rest fill the station's page. The page can show items in any order; the map takes its order from `PLACES` in `js/metro.js`, and an item without a place there shows only on the page. A cover's button says what it does: Play for games, Watch for clips, View for the rest. Picture covers and looping clips live in `img/covers/` (clips: H.264, no audio, with their first frame as the poster).
 
 The bar, the Site view and the light look of `/writing` and `/notes` are in `css/site.css`; the toggle is `js/site.js`. The bar's markup is repeated in each page, since there is no build step.
 
