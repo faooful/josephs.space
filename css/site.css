@@ -177,6 +177,7 @@ h2.section-title {
 .cover--fit .cover-pic { object-fit: contain; }
 .cover-top { left: 24px; pointer-events: none; position: absolute; right: 72px; top: 20px; z-index: 2; }
 .cover-top a { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; pointer-events: auto; }
+.cover-top a::after { inset: -24px -72px -640px -24px; } /* past the card's edges, which clip it: the whole card is the link */
 .cover-top .ml-kicker { display: block; font-size: 14px; font-weight: 400; opacity: 0.75; }
 .cover-arrow { background: color-mix(in srgb, var(--cover-text) 14%, transparent); border-radius: 50%; box-sizing: content-box; padding: 8px; position: absolute; right: 16px; top: 16px; transition: transform 200ms ease; z-index: 1; }
 .cover:hover .cover-arrow { transform: translate(2px, -2px); }
