@@ -159,11 +159,21 @@ html[data-view="map"] .metro-page {
 .m-stub-hit { fill: none; pointer-events: stroke; stroke: transparent; stroke-width: 24; }
 
 .metro-hint {
+	background: color-mix(in srgb, var(--home-bg) 92%, transparent);
+	border: 1px solid var(--home-border);
+	border-radius: 999px;
 	color: var(--home-muted);
 	display: none;
 	font-size: 12px;
 	font-weight: 460;
+	opacity: 0;
+	padding: 8px 16px;
+	pointer-events: none;
+	transition: opacity 300ms, visibility 300ms;
+	visibility: hidden;
+	white-space: nowrap;
 }
+.metro-hint.is-on { opacity: 1; visibility: visible; }
 
 /* ---------- station pages ----------
    A station opens as a page. Its line, drawn by metro.js on .mp-track, runs across the top; the page scrolls beneath it. */
@@ -441,15 +451,15 @@ html[data-view="map"] .metro-page {
 
 /* ---------- phone ---------- */
 @media (max-width: 640px) {
+	/* only the hint, and only until it has been used; the contact links are on the About station */
 	.metro-dock {
-		background: color-mix(in srgb, var(--home-bg) 92%, transparent);
-		border: 1px solid var(--home-border);
-		border-radius: 12px;
-		bottom: 16px;
-		left: 16px;
-		padding: 12px;
-		right: 16px;
+		align-items: center;
+		bottom: 24px;
+		left: 0;
+		pointer-events: none;
+		right: 0;
 	}
+	.metro-dock .home-footer { display: none; }
 	.metro-hint { display: block; }
 }
 

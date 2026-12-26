@@ -70,10 +70,10 @@ html[data-view="map"] .site-nav a[aria-current] { color: var(--site-soft); }
 .writing-cta:focus-visible { border-radius: 8px; outline: 3px solid var(--site-text); outline-offset: 2px; }
 
 /* ---------- pages in index.html (html[data-page], js/site.js) ----------
-   Home, Projects and About share one file, because the map reads its stations from it. Without script all three show. */
+   Home, Projects and Work share one file, because the map reads its stations from it. Without script all three show. */
 html[data-page="home"] .metro-list [data-page]:not([data-page~="home"]),
 html[data-page="projects"] .metro-list [data-page]:not([data-page~="projects"]),
-html[data-page="about"] .metro-list [data-page]:not([data-page~="about"]),
+html[data-page="work"] .metro-list [data-page]:not([data-page~="work"]),
 .metro-list [hidden] { display: none !important; }
 
 .metro-page .metro-list { box-sizing: border-box; margin: 0 auto; max-width: 768px; overflow: visible; padding: 64px 24px 48px; }
@@ -81,11 +81,12 @@ html[data-page="about"] .metro-list [data-page]:not([data-page~="about"]),
 .home-page .metro-list section { display: block; margin-top: 64px; }
 .home-page .page-head + section { margin-top: 56px; }
 html[data-page="projects"] .metro-list section[data-page~="projects"],
-.home-page .metro-list section[data-page="about"] { margin-top: 0; }
+html[data-page="work"] .metro-list section[data-page~="work"] { margin-top: 0; }
 .home-page .page-head h1,
 .home-page .page-title { color: var(--site-text); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
 .home-page .page-title { margin-bottom: 24px; }
-html[data-page="home"] .row--said { display: none; } /* Home stops at the cards and links to the rest */
+html[data-page="home"] .covers .row--said { display: none; } /* Home stops at the cards and links to the rest */
+html[data-page="home"] .rows .ml-meta { display: none; }
 .home-page .page-head p { color: var(--site-soft); font-size: 17px; font-weight: 400; line-height: 1.5; margin-top: 4px; max-width: 48ch; text-wrap: pretty; }
 .home-page h2.page-title { font: 600 20px/1.4 'Inter', sans-serif !important; margin: 0 0 24px !important; }
 html[data-page="home"] h2.page-title { color: var(--site-soft); font: 500 16px 'Inter', sans-serif !important; letter-spacing: 0; margin-bottom: 16px !important; }
@@ -119,7 +120,15 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .row a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .row-end { color: var(--site-soft); flex: none; }
 .row--said .ml-meta { color: var(--site-soft); flex: 1; }
-.row--said a { flex: 0 0 184px; }
+.row--said a,
+.row--said .ml-title { flex: 0 0 184px; }
+
+/* a case study's company logo, on a white tile so every mark reads in light and dark */
+.row--logo { align-items: center; gap: 12px; padding: 12px 0 12px 44px; }
+.page-head .bio-copy { margin-top: 12px; }
+.row--logo .row-end { margin-left: auto; }
+.logo { background: #fff; border: 1px solid var(--site-line); border-radius: 8px; box-sizing: border-box; height: 32px; left: 0; object-fit: contain; padding: 4px; position: absolute; top: calc(50% - 16px); width: 32px; }
+.logo--fill { padding: 0; }
 
 /* project cards: the picture fills the card and fades into its colour (set in index.html) behind the words */
 .covers { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -180,6 +189,13 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 	.covers { gap: 12px; grid-template-columns: minmax(0, 1fr); }
 	.covers .row { margin-top: -12px; }
 	.covers .cover + .row { margin-top: 12px; }
+	/* on Home the cards sit two by two, name and button only, so the work under them is close */
+	html[data-page="home"] .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	html[data-page="home"] .cover { height: 208px; }
+	html[data-page="home"] .cover .ml-meta { display: none; }
+	html[data-page="home"] .cover a { font-size: 16px; left: 16px; }
+	html[data-page="home"] .cover-foot { bottom: 12px; left: 12px; right: 12px; }
+	html[data-page="home"] .cover::before { background: linear-gradient(var(--cover) 0, transparent 96px, transparent calc(100% - 96px), var(--cover)); }
 	.row--said { display: grid; gap: 0 16px; grid-template-columns: minmax(0, 1fr) auto; }
 	.row--said .ml-meta { grid-column: 1; grid-row: 2; }
 }

@@ -1,4 +1,4 @@
-// The Site / Map toggle, the pages within index.html (Home, Projects, About) and the looping clips on the project cards. The view itself is html[data-view], set in the page's
+// The Site / Map toggle, the pages within index.html (Home, Projects, Work) and the looping clips on the project cards. The view itself is html[data-view], set in the page's
 // head before it paints; this switches it, remembers the choice, and tells js/metro.js with a 'viewchange' event.
 (function () {
 	'use strict';
@@ -47,10 +47,10 @@
 		}
 	}
 
-	// Home, Projects and About are parts of index.html; #projects and #about link to theirs.
+	// Home, Projects and Work are parts of index.html; #projects and #work link to theirs.
 	const pageLinks = document.querySelectorAll('[data-page-link]');
-	const TITLES = { home: document.title, projects: 'Projects - Joseph Korol', about: 'About - Joseph Korol' };
-	const pageFromHash = () => (/^#(projects|about)$/.test(location.hash) ? location.hash.slice(1) : 'home');
+	const TITLES = { home: document.title, projects: 'Projects - Joseph Korol', work: 'Work - Joseph Korol' };
+	const pageFromHash = () => (/^#(projects|work)$/.test(location.hash) ? location.hash.slice(1) : 'home');
 
 	function showPage() {
 		const page = pageFromHash();

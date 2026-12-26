@@ -383,6 +383,7 @@
 
 	function drawCam() {
 		world.setAttribute('transform', 'translate(' + cam.tx.toFixed(2) + ' ' + cam.ty.toFixed(2) + ') scale(' + cam.k.toFixed(4) + ')');
+		drawCursor();
 	}
 
 	function applyCam() {
@@ -400,6 +401,56 @@
 	}
 
 	const toScreen = (x, y) => [x * cam.k + cam.tx, y * cam.k + cam.ty];
+
+	// ---------- the Online cursor ----------
+	// It lives at a point on the map, so it pans and zooms with it. It drifts to a station in view, pauses, drifts on.
+	const cursorEl = view.querySelector('.home-cursor');
+	const cursor = { x: 860, y: 330, from: null, to: null, t: 0, wait: 1.5, toStation: false };
+	const DRIFT_S = 3;
+
+	function drawCursor() {
+		const [sx, sy] = toScreen(cursor.x, cursor.y);
+		const s = Math.min(1.6, Math.max(0.6, cam.k)); // grows and shrinks with the map, within what stays readable
+		cursorEl.style.transform = 'translate(' + (sx - 4).toFixed(1) + 'px, ' + (sy - 4).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+	}
+
+	function cursorTarget() {
+		cursor.toStation = !cursor.toStation;
+		if (cursor.toStation) {
+			const inView = liveStops.filter((item) => {
+				const [sx, sy] = toScreen(item.x, item.y);
+				return sx > 40 && sx < vw - 120 && sy > 100 && sy < vh - 80;
+			});
+			if (inView.length) {
+				const item = inView[Math.floor(Math.random() * inView.length)];
+				return [item.x, item.y];
+			}
+		}
+		const sx = 40 + Math.random() * Math.max(0, vw - 160);
+		const sy = 100 + Math.random() * Math.max(0, vh - 180);
+		return [(sx - cam.tx) / cam.k, (sy - cam.ty) / cam.k];
+	}
+
+	function stepCursor(dt) {
+		if (!cursor.to) {
+			cursor.wait -= dt;
+			if (cursor.wait <= 0) {
+				cursor.from = [cursor.x, cursor.y];
+				cursor.to = cursorTarget();
+				cursor.t = 0;
+			}
+			return;
+		}
+		cursor.t = Math.min(1, cursor.t + dt / DRIFT_S);
+		const e = DRIFT(cursor.t);
+		cursor.x = mix(cursor.from[0], cursor.to[0], e);
+		cursor.y = mix(cursor.from[1], cursor.to[1], e);
+		if (cursor.t >= 1) {
+			cursor.to = null;
+			cursor.wait = 1.2 + Math.random() * 4;
+		}
+		drawCursor();
+	}
 
 	// ---------- station pages ----------
 	// A station opens as a page of its own, and its line comes with it: the route, sampled in screen space, comes off the
@@ -454,6 +505,7 @@
 	}
 	const SWEEP = bezier(0.7, 0, 0.2, 1); // lifts off slowly, sweeps, settles
 	const GLIDE = bezier(0.16, 1, 0.3, 1); // expo-out, for the marker moving between stops
+	const DRIFT = bezier(0.25, 0.46, 0.45, 0.94); // the Online cursor
 	const OPEN_MS = 900;
 	const CLOSE_MS = 700;
 	const UNZIP = 0.3; // how much of the sweep the far ends of the line wait for the clicked station's end
@@ -1338,6 +1390,7 @@
 		if (cur >= 0 || busy) {
 			return;
 		}
+		hideHint();
 		openFrom(item === hubItem ? 0 : seqIndex(item, item.line), true);
 	}
 
@@ -1672,6 +1725,7 @@
 			introFrame();
 		}
 		stepLive(dt);
+		stepCursor(dt);
 		raf = requestAnimationFrame(frame);
 	}
 
@@ -1740,6 +1794,7 @@
 			const my = (a.y + b.y) / 2;
 			cam.tx += mx - drag.mx;
 			cam.ty += my - drag.my;
+			hideHint();
 			drag.mx = mx;
 			drag.my = my;
 			zoomAt((drag.k * d / drag.d) / cam.k, mx, my);
@@ -1752,6 +1807,7 @@
 		const dy = e.clientY - drag.y;
 		if (!drag.moved && Math.hypot(dx, dy) > 6) {
 			drag.moved = true;
+			hideHint();
 			view.classList.add('is-dragging');
 		}
 		if (drag.moved) {
@@ -1869,27 +1925,35 @@
 	}
 	window.addEventListener('resize', resized);
 
-	// ---------- the Online cursor: drift to a station, pause, drift on ----------
-	let toStation = true;
-	window.homeCursorTarget = function () {
-		if (!onMap() || reduceQuery.matches || intro.on) {
-			return null;
+	// ---------- the map's instructions: shown on a phone until the first drag, pinch or tap on a station, then not again ----------
+	const hint = document.querySelector('.metro-hint');
+	const HINT_MS = 8000;
+	let hintTimer = 0;
+	function showHint() {
+		let seen = false;
+		try {
+			seen = localStorage.getItem('mapHint') === 'seen';
+		} catch (e) {
+			// storage can be off: the hint then shows on every visit
 		}
-		toStation = !toStation;
-		if (toStation) {
-			return null; // helix picks a random point and a random wait
+		if (!seen && small()) {
+			hint.classList.add('is-on');
+			clearTimeout(hintTimer);
+			hintTimer = setTimeout(hideHint, HINT_MS);
 		}
-		const visible = liveStops.filter((item) => {
-			const [sx, sy] = toScreen(item.x, item.y);
-			return sx > 160 && sx < vw - 200 && sy > 100 && sy < vh - 160;
-		});
-		if (!visible.length) {
-			return null;
+	}
+	function hideHint() {
+		if (!hint.classList.contains('is-on')) {
+			return;
 		}
-		const item = visible[Math.floor(Math.random() * visible.length)];
-		const [sx, sy] = toScreen(item.x, item.y);
-		return { left: sx - 6, top: sy - 4, delay: 3000 + 1200 + Math.random() * 1400 };
-	};
+		clearTimeout(hintTimer);
+		hint.classList.remove('is-on');
+		try {
+			localStorage.setItem('mapHint', 'seen');
+		} catch (e) {
+			// as above
+		}
+	}
 
 	// ---------- start ----------
 	const landing = seqFromHash(); // a link to a station's page opens straight onto it
@@ -1899,6 +1963,7 @@
 			startIntro();
 		}
 		introDue = false;
+		showHint();
 		startLoop();
 	}
 	const rest = restView();
@@ -1920,5 +1985,5 @@
 	}
 
 	// test hook: a read-only view of state for the checks in the PR package
-	window.__metro = { cam, stations: stationEls, open: (id) => openStation(id === 'hub' ? hubItem : stationEls.get(id)), go, page: () => cur, endIntro, restView, intro, trains };
+	window.__metro = { cam, cursor, stations: stationEls, open: (id) => openStation(id === 'hub' ? hubItem : stationEls.get(id)), go, page: () => cur, endIntro, restView, intro, trains };
 });
