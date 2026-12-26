@@ -1003,9 +1003,9 @@ section:has(.carousel-container) .section-col2 {
 }
 
 .home-page .home-cursor {
-	left: auto;
-	right: 6px;
-	top: 18px;
+	left: 0;
+	top: 0;
+	transform-origin: 4px 4px; /* the arrow's tip, which metro.js puts at a point on the map */
 	z-index: 3;
 }
 
