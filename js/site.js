@@ -1,4 +1,4 @@
-// The Site / Map toggle and the looping clips on the Site view. The view itself is html[data-view], set in the page's
+// The Site / Map toggle, the pages within index.html (Home, Projects, About) and the looping clips on the project cards. The view itself is html[data-view], set in the page's
 // head before it paints; this switches it, remembers the choice, and tells js/metro.js with a 'viewchange' event.
 (function () {
 	'use strict';
@@ -47,13 +47,55 @@
 		}
 	}
 
+	// Home, Projects and About are parts of index.html; #projects and #about link to theirs.
+	const pageLinks = document.querySelectorAll('[data-page-link]');
+	const TITLES = { home: document.title, projects: 'Projects - Joseph Korol', about: 'About - Joseph Korol' };
+	const pageFromHash = () => (/^#(projects|about)$/.test(location.hash) ? location.hash.slice(1) : 'home');
+
+	function showPage() {
+		const page = pageFromHash();
+		pageLinks.forEach((a) => {
+			if (a.dataset.pageLink === page) {
+				a.setAttribute('aria-current', 'page');
+			} else {
+				a.removeAttribute('aria-current');
+			}
+		});
+		if (page !== 'home') {
+			setView('site');
+		}
+		root.dataset.page = page;
+		document.title = TITLES[page];
+	}
+
+	pageLinks.forEach((a) => a.addEventListener('click', (e) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+			return;
+		}
+		e.preventDefault();
+		const page = a.dataset.pageLink;
+		if (page !== pageFromHash()) {
+			history.pushState(null, '', page === 'home' ? location.pathname + location.search : '#' + page);
+		}
+		setView('site');
+		showPage();
+		window.scrollTo({ top: 0, behavior: 'instant' });
+	}));
+
 	if (toggle) {
 		buttons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.setView)));
 		const skip = document.querySelector('.skip-link');
 		skip.addEventListener('click', () => setView('site'));
 		mark();
 		viewFromHash();
+		showPage();
 		window.addEventListener('hashchange', viewFromHash);
+		window.addEventListener('popstate', () => {
+			// a case study (#/case/...) opens over the page it was opened from
+			if (!location.hash.startsWith('#/')) {
+				showPage();
+			}
+		});
 		toggle.hidden = false;
 	}
 

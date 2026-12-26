@@ -64,9 +64,6 @@
 	function noteLi(id, kicker, label, href, cta, title, meta, image, alt, slug) {
 		const li = document.createElement('li');
 		li.dataset.station = id;
-		if (id === 'all-notes') {
-			li.className = 'all-link';
-		}
 		if (slug) {
 			li.dataset.note = slug;
 		}
@@ -87,15 +84,6 @@
 		a.dataset.cta = cta;
 		a.textContent = title;
 		li.append(a);
-		if (image) {
-			const pic = document.createElement('img');
-			pic.className = 'note-pic';
-			pic.src = image;
-			pic.alt = '';
-			pic.loading = 'lazy';
-			pic.decoding = 'async';
-			li.append(pic);
-		}
 		if (meta) {
 			const m = document.createElement('span');
 			m.className = 'ml-meta';
