@@ -37,7 +37,6 @@
     <div class="site-bar">
       <a class="site-hat" href="./" data-page-link="home" aria-label="Joseph Korol, home"><img src="img/hat.png" width="28" height="28" alt=""></a>
       <nav class="site-nav" aria-label="Pages">
-        <a class="nav-home" href="./" data-page-link="home" aria-current="page">Home</a>
         <a href="#projects" data-page-link="projects">Projects</a>
         <a href="writing/">Writing</a>
         <a href="notes/">Notes</a>
@@ -102,6 +101,20 @@
         <h1>Joseph Korol</h1>
         <p>Product designer, currently leading design on Datadog's Data Observability suite.</p>
       </div>
+
+      <!-- The six project cards again as plain rows. They have no data-station, so the map skips them. -->
+      <section data-page="home" aria-labelledby="ml-home-projects">
+        <h2 class="section-title" id="ml-home-projects">Projects</h2>
+        <ul class="rows">
+            <li class="row"><a href="https://faooful.github.io/slow-window/" target="_blank" rel="noopener noreferrer">Slow Window</a><span class="row-end">View</span></li>
+            <li class="row"><a href="https://faooful.github.io/Checkdeck/" target="_blank" rel="noopener noreferrer">Checkdeck</a><span class="row-end">Play</span></li>
+            <li class="row"><a href="https://faooful.github.io/thornfield-keep/" target="_blank" rel="noopener noreferrer">Thornfield Keep</a><span class="row-end">Play</span></li>
+            <li class="row"><a href="https://faooful.github.io/seeds-of-invention/" target="_blank" rel="noopener noreferrer">Seeds of Invention</a><span class="row-end">View</span></li>
+            <li class="row"><a href="img/product-screens/drift.mp4" target="_blank" rel="noopener noreferrer">Drift</a><span class="row-end">Watch</span></li>
+            <li class="row"><a href="https://observatory-lac.vercel.app/" target="_blank" rel="noopener noreferrer">The Observatory</a><span class="row-end">View</span></li>
+            <li class="row"><a href="#projects" data-page-link="projects">All projects</a><span class="row-end">18</span></li>
+        </ul>
+      </section>
 
       <section data-line="case" data-page="home" aria-labelledby="ml-case">
         <h2 class="section-title" id="ml-case">Case studies</h2>

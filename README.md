@@ -6,11 +6,11 @@ Joseph Korol's site, served by GitHub Pages from `master`. Plain HTML, CSS and J
 
 `index.html` has two views, switched on the right of the top bar: Site, a normal page, and Map, the metro map. New visitors get Site; the last choice is remembered in the browser. `/#site` and `/#map` link straight to one.
 
-In Site, `index.html` holds three pages: Home (case studies and writing as plain rows), Projects (`/#projects`) and About (`/#about`). Writing and Notes are their own pages.
+In Site, `index.html` holds three pages: Home (projects, then case studies and writing, as plain rows; the hat links to it), Projects (`/#projects`) and About (`/#about`). Writing and Notes are their own pages.
 
 Both views come from the same list in `index.html` (`#metro-list`). Each `li[data-station]` is an item on a page and a station on the map: its first link's text is the station's title, `.ml-meta` its description, and `data-kicker`, `data-cta`, `data-preview` and the rest fill the station's page. The page can show items in any order; the map takes its order from `PLACES` in `js/metro.js`, and an item without a place there shows only on the page. A project card's button says what it does: Play for games, Watch for clips, View for the rest. Card pictures and looping clips live in `img/covers/` (clips: H.264, no audio, with their first frame as the poster).
 
-A new post needs a row in `index.html` and in `writing/index.html`. The bar, the Site view and the light look of `/writing` and `/notes` are in `css/site.css`; the toggle and pages are `js/site.js`. The bar's markup is repeated in each page, since there is no build step.
+The six project cards are repeated as rows at the top of Home, without `data-station`, so changing a card means changing its row too. A new post needs a row in `index.html` and in `writing/index.html`. The bar, the Site view and the light look of `/writing` and `/notes` are in `css/site.css`; the toggle and pages are `js/site.js`. The bar's markup is repeated in each page, since there is no build step.
 
 ## Adding a note
 

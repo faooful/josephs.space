@@ -166,7 +166,6 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 	.site-hat { flex: none; width: 40px; }
 	.view-toggle svg { display: none; }
 	.site-nav a { padding: 0 8px; }
-	.nav-home,
 	.view-toggle [aria-pressed="true"],
 	.view-toggle [aria-current="true"] { display: none !important; }
 	.view-toggle button,
