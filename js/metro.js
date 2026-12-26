@@ -1,7 +1,8 @@
 // Home map: Mini Metro style radial hub. Plain script, no build step.
-// The list in index.html (#metro-list) is the source of truth for stations; this file adds geometry,
+// The site's normal page in index.html (#metro-list) is the source of truth for stations; this file adds geometry,
 // drawing, pan and zoom, popups, the intro, and one requestAnimationFrame loop for trains,
 // passengers and pulses. Reduced motion skips the intro and freezes the live layer.
+// While the Site view is showing (js/site.js), the map sits hidden with its loop stopped.
 // The Notes line comes from the notes feed (js/notes.js), so the map waits for it and draws once.
 (window.siteNotes ? window.siteNotes.ready : Promise.resolve([])).then(function (notes) {
 	'use strict';
@@ -17,6 +18,7 @@
 	const WORLD = { w: 1440, h: 900 };
 	const HUB = [720, 450];
 	const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const onMap = () => document.documentElement.dataset.view === 'map';
 
 	// ---------- geometry (world units, octilinear only) ----------
 	// route: the solid part trains run on. stubs: dashed "coming soon" segments.
@@ -28,21 +30,23 @@
 		notes: { route: null, stubs: [[[720, 450], [720, 560]]], trains: 0 }
 	};
 	const LINE_NAMES = { case: 'Case Studies', side: 'Side Projects', write: 'Writing', notes: 'Notes' };
+	const LINE_ORDER = ['case', 'side', 'write', 'notes'];
 	const SHAPES = { case: 'square', side: 'circle', write: 'triangle', notes: 'diamond' };
 
-	// id: [x, y, label dx, label dy, anchor]
+	// id: [x, y, label dx, label dy, anchor], in the order the stations come along their lines
 	const PLACES = {
 		datadog: [630, 450, 0, -26, 'middle'], p44: [530, 450, 0, -26, 'middle'], spotify: [440, 450, 0, -26, 'middle'],
 		hologram: [375, 495, -22, 0, 'end'], google: [330, 575, -22, 0, 'end'], slo: [330, 630, -22, 0, 'end'],
 		ubuntu: [450, 710, 0, 28, 'middle'], cell: [530, 710, 0, 28, 'middle'], 'all-cases': [620, 710, 0, 28, 'middle'],
 		slowwindow: [726, 402, -26, 0, 'end'], seeds: [726, 354, -26, 0, 'end'], checkdeck: [726, 306, -26, 0, 'end'], keep: [726, 258, -26, 0, 'end'], drift: [726, 210, -26, 0, 'end'],
+		postcards: [820, 210, 0, 28, 'middle'],
 		prmap: [755, 165, -22, 0, 'end'], cli: [830, 130, 0, 28, 'middle'],
 		obs: [900, 130, 14, 28, 'start'], workbench: [1000, 130, 0, -26, 'middle'], signals: [1090, 130, 0, 28, 'middle'],
 		mocking: [1180, 130, 0, -26, 'middle'],
 		frost: [1280, 270, 22, 0, 'start'], dota: [1280, 345, 22, 0, 'start'], notetab: [1280, 420, 22, 0, 'start'],
 		reading: [1280, 495, 22, 0, 'start'], ffind: [1280, 570, 22, 0, 'start'], fsound: [1280, 645, 22, 0, 'start'],
 		druids: [1280, 720, 22, 0, 'start'],
-		postcards: [820, 210, 0, 28, 'middle'], taste: [900, 76, 22, 0, 'start'], 'writing-index': [900, 36, 22, 0, 'start']
+		taste: [900, 76, 22, 0, 'start'], 'writing-index': [900, 36, 22, 0, 'start']
 	};
 	const DECO = [{ id: 'next-project', line: 'side', label: 'Next project', place: [1280, 790, 22, 0, 'start'] }];
 	// The few places where waiting passengers would sit on a line or a label.
@@ -60,6 +64,9 @@
 	function noteLi(id, kicker, label, href, cta, title, meta, image, alt, slug) {
 		const li = document.createElement('li');
 		li.dataset.station = id;
+		if (id === 'all-notes') {
+			li.className = 'all-link';
+		}
 		if (slug) {
 			li.dataset.note = slug;
 		}
@@ -80,6 +87,15 @@
 		a.dataset.cta = cta;
 		a.textContent = title;
 		li.append(a);
+		if (image) {
+			const pic = document.createElement('img');
+			pic.className = 'note-pic';
+			pic.src = image;
+			pic.alt = '';
+			pic.loading = 'lazy';
+			pic.decoding = 'async';
+			li.append(pic);
+		}
 		if (meta) {
 			const m = document.createElement('span');
 			m.className = 'ml-meta';
@@ -129,13 +145,16 @@
 		};
 	}
 
-	list.querySelectorAll('section[data-line]').forEach((section) => {
-		const line = section.dataset.line;
-		section.querySelectorAll('li[data-station]').forEach((li) => {
+	// The page can show its items in any order; the map always takes them line by line, along each line.
+	// An item with no place here is on the page but not on the map.
+	const placeOrder = Object.keys(PLACES);
+	const lineItems = (line) => Array.from(list.querySelectorAll('section[data-line="' + line + '"] li[data-station]'))
+		.filter((li) => PLACES[li.dataset.station])
+		.sort((a, b) => placeOrder.indexOf(a.dataset.station) - placeOrder.indexOf(b.dataset.station));
+
+	LINE_ORDER.forEach((line) => {
+		lineItems(line).forEach((li) => {
 			const id = li.dataset.station;
-			if (!PLACES[id]) {
-				return; // in the list but not drawn yet: still reachable there
-			}
 			const entry = entryFrom(li, line);
 			const known = stations.get(id);
 			if (known) {
@@ -413,7 +432,7 @@
 	const pageCount = page.querySelector('.mp-count');
 	const prevBtn = page.querySelector('.mp-prev');
 	const nextBtn = page.querySelector('.mp-next');
-	const ident = document.querySelector('.metro-ident');
+	const bar = document.querySelector('.site-bar');
 	const dock = document.querySelector('.metro-dock');
 
 	const mix = (a, b, e) => a + (b - a) * e;
@@ -452,12 +471,11 @@
 	const UNZIP = 0.3; // how much of the sweep the far ends of the line wait for the clicked station's end
 
 	// the order pages come in: About, then each line's stations as the list gives them
-	const LINE_ORDER = ['case', 'side', 'write', 'notes'];
 	const lineStops = { hub: [hubItem] };
 	const seq = [{ item: hubItem, line: 'hub' }];
 	LINE_ORDER.forEach((line) => {
 		lineStops[line] = [];
-		list.querySelectorAll('section[data-line="' + line + '"] li[data-station]').forEach((li) => {
+		lineItems(line).forEach((li) => {
 			const item = stationEls.get(li.dataset.station);
 			if (item && !lineStops[line].includes(item)) {
 				lineStops[line].push(item);
@@ -913,9 +931,9 @@
 			return en && !en.soon && en.link && /^projects\/(?!projects\.html)/.test(en.link.getAttribute('href'));
 		});
 		const nav = make('nav', 'mp-onward');
-		nav.setAttribute('aria-label', 'Next on the Case Studies line');
+		nav.setAttribute('aria-label', 'More case studies');
 		const head = make('p', 'mp-onward-head');
-		head.append(lineKey('case'), make('span', '', 'Next on the line'));
+		head.append(lineKey('case'), make('span', 'in-map', 'Next on the line'), make('span', 'in-site', 'More case studies'));
 		nav.append(head);
 		const ul = make('ul');
 		rest.forEach((item) => {
@@ -1146,7 +1164,7 @@
 	}
 
 	function setMapInert(on) {
-		[view, ident, dock].forEach((n) => {
+		[view, bar, dock, list].forEach((n) => {
 			n.inert = on;
 			n.toggleAttribute('aria-hidden', on);
 		});
@@ -1206,10 +1224,13 @@
 			busy = false;
 			page.hidden = true;
 			setMapInert(false);
-			s.item.g.focus({ preventScroll: true });
+			const from = onMap() ? s.item.g : s.line !== 'hub' && list.querySelector('section[data-line="' + s.line + '"] li[data-station="' + s.item.st.id + '"] a');
+			if (from) {
+				from.focus({ preventScroll: true });
+			}
 			pageBody.replaceChildren(); // stops any demo still playing
 		};
-		if (instant || reduceQuery.matches) {
+		if (instant || reduceQuery.matches || !onMap()) {
 			page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: instant ? 0 : 200, easing: 'ease-out' }).onfinish = done;
 			return;
 		}
@@ -1329,31 +1350,47 @@
 		if (cur >= 0 || busy) {
 			return;
 		}
-		const index = item === hubItem ? 0 : seqIndex(item, item.line);
-		history.pushState({ mp: true }, '', hashFor(seq[index]));
-		openedFromMap = true;
-		openPage(index, true);
+		openFrom(item === hubItem ? 0 : seqIndex(item, item.line), true);
 	}
 
-	// closing goes back through history when the page was opened from the map, so the browser's back does the same
+	function openFrom(index, fromMap) {
+		history.pushState({ mp: true }, '', hashFor(seq[index]));
+		openedHere = true;
+		openPage(index, fromMap);
+	}
+
+	// In the Site view a case study opens over the page, so closing it lands where you were reading.
+	list.addEventListener('click', (e) => {
+		const a = e.target.closest('section[data-line="case"] a[href^="projects/"]');
+		if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || cur >= 0 || busy) {
+			return;
+		}
+		const item = stationEls.get(a.closest('li').dataset.station);
+		if (item && articleFor(item.st.entries.find((en) => en.line === 'case'))) {
+			e.preventDefault();
+			openFrom(seqIndex(item, 'case'), false);
+		}
+	});
+
+	// closing goes back through history when the page was opened from the map or the site, so the browser's back does the same
 	function leavePage() {
 		if (cur < 0 || busy) {
 			return;
 		}
-		if (openedFromMap) {
-			openedFromMap = false;
+		if (openedHere) {
+			openedHere = false;
 			history.back();
 		} else {
 			history.replaceState(null, '', location.pathname + location.search);
 			closePage(false);
 		}
 	}
-	let openedFromMap = false;
+	let openedHere = false;
 
 	window.addEventListener('popstate', () => {
 		const index = seqFromHash();
 		if (index < 0) {
-			openedFromMap = false;
+			openedHere = false;
 			closePage(false);
 		} else if (cur < 0) {
 			openPage(index, false);
@@ -1392,21 +1429,6 @@
 		t.w0 = small() ? 6 : 8;
 		drawTrack(t, 1);
 		placeStops();
-	}
-
-	// ---------- list fallback ----------
-	function openList() {
-		list.classList.add('is-open');
-		list.focus();
-	}
-	function closeList() {
-		list.classList.remove('is-open');
-		view.focus({ preventScroll: true });
-	}
-	document.querySelectorAll('[data-list="open"]').forEach((b) => b.addEventListener('click', openList));
-	document.querySelectorAll('[data-list="close"]').forEach((b) => b.addEventListener('click', closeList));
-	if (location.hash === '#list' || location.hash === '#metro-list') {
-		list.classList.add('is-open');
 	}
 
 	// ---------- intro ----------
@@ -1666,7 +1688,7 @@
 	}
 
 	function startLoop() {
-		if (raf || reduceQuery.matches || document.hidden || body.classList.contains('is-paged')) {
+		if (raf || !onMap() || reduceQuery.matches || document.hidden || body.classList.contains('is-paged')) {
 			return;
 		}
 		last = performance.now();
@@ -1820,11 +1842,7 @@
 			endIntro();
 		}
 		if (e.key === 'Escape') {
-			if (cur >= 0) {
-				leavePage();
-			} else if (list.classList.contains('is-open')) {
-				closeList();
-			}
+			leavePage();
 			return;
 		}
 		const inMap = view.contains(document.activeElement);
@@ -1853,19 +1871,20 @@
 		}
 	});
 
-	window.addEventListener('resize', () => {
+	function resized() {
 		const cx = (vw / 2 - cam.tx) / cam.k;
 		const cy = (vh / 2 - cam.ty) / cam.k;
 		vw = view.clientWidth;
 		vh = view.clientHeight;
 		setCam(cam.k, cx, cy);
 		relayTrack();
-	});
+	}
+	window.addEventListener('resize', resized);
 
 	// ---------- the Online cursor: drift to a station, pause, drift on ----------
 	let toStation = true;
 	window.homeCursorTarget = function () {
-		if (reduceQuery.matches || intro.on) {
+		if (!onMap() || reduceQuery.matches || intro.on) {
 			return null;
 		}
 		toStation = !toStation;
@@ -1886,13 +1905,28 @@
 
 	// ---------- start ----------
 	const landing = seqFromHash(); // a link to a station's page opens straight onto it
-	if (landing >= 0 || reduceQuery.matches || location.hash === '#list' || new URLSearchParams(location.search).has('nointro')) {
-		const rest = restView();
-		setCam(rest.k, rest.cx, rest.cy);
-	} else {
-		startIntro();
+	let introDue = landing < 0 && !new URLSearchParams(location.search).has('nointro');
+	function showMap() {
+		if (introDue && !reduceQuery.matches) {
+			startIntro();
+		}
+		introDue = false;
+		startLoop();
 	}
-	startLoop();
+	const rest = restView();
+	setCam(rest.k, rest.cx, rest.cy);
+	if (onMap()) {
+		showMap();
+	}
+	document.addEventListener('viewchange', () => {
+		if (onMap()) {
+			resized();
+			showMap();
+		} else {
+			endIntro();
+			stopLoop();
+		}
+	});
 	if (landing >= 0) {
 		openPage(landing, false);
 	}

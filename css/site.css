@@ -1,0 +1,354 @@
+/* The site as a normal page: the bar with the Site / Map toggle, and the home page's Site view.
+   Also loaded by the writing and notes pages, which sit on css/project-style.css; their light look is at the end. */
+:root {
+	--ink: #161616;
+	--paper: #ffffff;
+	--block-case: #ec3523;
+	--block-side: #1b418c;
+	--block-write: #f7cc0b;
+	--block-notes: #45A329;
+}
+.home-page {
+	--site-bg: var(--home-bg);
+	--site-text: var(--home-primary);
+	--site-soft: var(--home-secondary);
+	--site-line: var(--home-border);
+	--site-focus: var(--home-primary);
+}
+.writing-page {
+	--site-bg: var(--project-bg);
+	--site-text: var(--project-primary);
+	--site-soft: var(--project-secondary);
+	--site-line: var(--project-border);
+	--site-focus: var(--project-primary);
+}
+
+/* ---------- the bar ---------- */
+.site-bar {
+	align-items: center;
+	box-sizing: border-box;
+	color: var(--site-text);
+	display: flex;
+	font-family: 'Inter', sans-serif;
+	gap: 24px;
+	margin: 0 auto;
+	max-width: 1240px;
+	padding: 16px 40px;
+	width: 100%;
+}
+.site-id { align-items: center; display: flex; flex: 1; gap: 12px; min-width: 0; }
+.site-id img { height: 36px; object-fit: contain; transform: rotate(-8deg); width: 36px; }
+.site-bar .site-id h1,
+.site-bar .site-id .site-name { color: var(--site-text) !important; font-size: 16px !important; font-weight: 600 !important; line-height: 1.25 !important; margin: 0 !important; }
+.site-bar .site-id p { color: var(--site-soft) !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1.25 !important; margin: 0 !important; }
+.site-bar a { color: inherit; text-decoration: none; }
+.site-links { display: flex; font-size: 16px; font-weight: 400; gap: 24px; }
+.site-links a { align-items: center; display: flex; min-height: 44px; }
+.site-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.view-toggle { background: var(--ink); border-radius: 999px; box-shadow: 0 0 0 1px var(--site-line); display: flex; padding: 4px; }
+.view-toggle[hidden] { display: none; }
+.view-toggle button,
+.view-toggle a {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 999px;
+	color: var(--paper);
+	cursor: pointer;
+	display: flex;
+	font: 600 15px 'Inter', sans-serif;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+}
+.view-toggle [aria-pressed="true"],
+.view-toggle [aria-current="true"] { background: var(--paper); color: var(--ink); }
+
+/* on the map the bar floats over it */
+html[data-view="map"] .site-bar {
+	left: 0;
+	margin: 0;
+	max-width: none;
+	pointer-events: none;
+	position: fixed;
+	right: 0;
+	top: 0;
+	z-index: 4;
+}
+html[data-view="map"] .site-links { display: none; }
+html[data-view="map"] .site-id a,
+html[data-view="map"] .view-toggle { pointer-events: auto; }
+
+.site-bar a:focus-visible,
+.view-toggle :focus-visible,
+.metro-list a:focus-visible,
+.more-writing a:focus-visible,
+a.block:focus-visible,
+.writing-cta:focus-visible { border-radius: 8px; outline: 3px solid var(--site-focus); outline-offset: 2px; }
+.view-toggle button:focus-visible,
+.view-toggle a:focus-visible,
+.writing-cta:focus-visible { border-radius: 999px; }
+
+/* ---------- colour blocks: section headings, and the links to them ---------- */
+.block {
+	align-items: center;
+	border-radius: 16px;
+	box-sizing: border-box;
+	color: var(--ink) !important;
+	display: flex;
+	font-family: 'Inter', sans-serif;
+	font-weight: 600 !important;
+	gap: 16px;
+	justify-content: space-between;
+	text-decoration: none;
+}
+.block span:first-child { letter-spacing: inherit; }
+.block--case { background: var(--block-case); color: var(--paper) !important; }
+.block--side { background: var(--block-side); color: var(--paper) !important; }
+.block--write { background: var(--block-write); }
+.block--notes { background: var(--block-notes); }
+h2.block {
+	font-size: 42px !important;
+	letter-spacing: -0.04em !important;
+	line-height: 1.1 !important;
+	margin: 0 !important;
+	padding: 20px 24px !important;
+	scroll-margin-top: 16px;
+}
+.block-count { font-size: 20px; letter-spacing: 0; }
+
+/* ---------- home: the opening ---------- */
+.metro-page .metro-list { display: block; overflow: visible; }
+.metro-list:focus { outline: none; }
+.home-page .site-hero { display: block; margin: 0 auto; max-width: 1240px; padding: 40px 40px 0; position: relative; }
+.site-hero .site-cursor { left: auto; right: 12%; top: 48%; z-index: 3; }
+.site-hero .bio-copy { display: block; }
+.metro-list .bio-more { display: none; }
+.site-hero .bio-copy p { color: var(--site-soft); font-size: 18px; font-weight: 400; line-height: 1.5; margin: 12px 0 0; max-width: 60ch; text-wrap: pretty; }
+.site-hero .bio-copy p:first-child { color: var(--site-text); font-size: 62px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.06; margin: 0 0 24px; max-width: 17em; text-wrap: balance; }
+.site-hero .bio-copy a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.jump { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 48px; }
+.jump .block { align-items: flex-end; font-size: 28px; letter-spacing: -0.03em; line-height: 1.1; min-height: 148px; padding: 20px 24px; transition: transform 200ms ease; }
+.jump .block:hover { transform: translateY(-4px); }
+
+/* ---------- home: sections ---------- */
+.site-sections { margin: 0 auto; max-width: 1240px; padding: 0 40px; }
+.home-page .site-sections section { display: block; margin-top: 96px; }
+.metro-list ul,
+.more-writing ul { list-style: none; margin: 0; padding: 0; }
+.metro-list li a,
+.more-writing li a { color: inherit; text-decoration: none; }
+.metro-list li a:hover,
+.more-writing li a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.metro-list li,
+.more-writing li { font-family: 'Inter', sans-serif; position: relative; }
+/* the title's link covers its whole card or row */
+.cover-text a::after,
+.row a::after,
+.post a::after { content: ''; inset: 0; position: absolute; }
+
+/* picture covers */
+.covers { display: grid; gap: 16px; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-top: 16px !important; }
+.covers .row { grid-column: 1 / -1; margin-top: -16px; }
+.cover {
+	background: var(--cover);
+	border-radius: 16px;
+	color: var(--cover-text);
+	display: flex;
+	flex-direction: column;
+	height: 400px;
+	overflow: hidden;
+}
+.cover--wide { grid-column: 1 / -1; height: 600px; }
+.cover--half { grid-column: span 3; height: 460px; }
+.cover--third { grid-column: span 2; }
+.cover--shot { height: 360px; }
+.cover--edge { box-shadow: inset 0 0 0 1px var(--site-line); }
+.cover-text { padding: 20px 24px 16px; }
+.cover-text a { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+.cover .ml-meta { display: block; font-size: 16px; font-weight: 400; line-height: 1.5; margin-top: 4px; text-wrap: pretty; }
+.cover-pic { display: block; flex: 1; height: auto; min-height: 0; object-fit: cover; width: 100%; }
+.cover--shot .cover-pic { border-radius: 8px 0 0; margin-left: 24px; object-position: 0 0; width: calc(100% - 24px); }
+.cover--top .cover-pic { object-position: 50% 0; }
+.cover--low .cover-pic { object-position: 50% 100%; }
+.cover--fit .cover-pic { object-fit: contain; }
+.cover-pills { bottom: 16px; display: flex; gap: 8px; left: 16px; pointer-events: none; position: absolute; }
+.cover-pill { align-items: center; background: var(--paper); border-radius: 999px; color: var(--ink) !important; display: flex; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 16px; }
+.cover-pills a { pointer-events: auto; position: relative; z-index: 1; }
+
+/* plain rows */
+.row {
+	align-items: baseline;
+	border-bottom: 1px solid var(--site-line);
+	column-gap: 16px;
+	display: grid;
+	font-size: 16px;
+	grid-template-columns: 240px minmax(0, 1fr) auto;
+	line-height: 1.5;
+	padding: 16px 0;
+}
+.row a,
+.row .ml-title { font-weight: 600; }
+.row .ml-meta,
+.row .ml-kicker,
+.post .ml-kicker { color: var(--site-soft); font-weight: 400; }
+.row .coming-soon-badge { grid-column: -2; }
+
+/* posts */
+.post {
+	align-items: baseline;
+	border-bottom: 1px solid var(--site-line);
+	display: grid;
+	font-size: 16px;
+	gap: 4px 24px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	line-height: 1.5;
+	padding: 16px 0;
+}
+.metro-list .post a,
+.more-writing .post a { color: var(--site-text); font-size: 23px; letter-spacing: -0.025em; line-height: 1.3; text-wrap: pretty; }
+.post a b { font-weight: 600; }
+.metro-list .post a span,
+.more-writing .post a span { color: var(--site-soft); font-weight: 400; letter-spacing: inherit; }
+.all-link { padding-top: 8px; }
+.all-link a { align-items: center; display: inline-flex; font-size: 16px; font-weight: 600; min-height: 44px; text-decoration: underline !important; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* notes: the newest four, picture first. js/metro.js fills the list from the notes feed. */
+.notes { column-gap: 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 16px !important; row-gap: 24px; }
+.notes .row,
+.notes .all-link { grid-column: 1 / -1; }
+.notes li[data-note] { display: flex; flex-direction: column; font-size: 16px; gap: 4px; line-height: 1.5; }
+.notes li[data-note]:nth-child(n + 5) { display: none; }
+.notes .note-pic { aspect-ratio: 4 / 3; border-radius: 12px; display: block; height: auto; margin-bottom: 8px; object-fit: cover; order: -1; width: 100%; }
+.notes li[data-note] a,
+.notes li[data-note] .ml-meta { -webkit-box-orient: vertical; -webkit-line-clamp: 3; display: -webkit-box; font-weight: 400; line-clamp: 3; overflow: hidden; }
+.notes li[data-note] a::after { content: ''; inset: 0; position: absolute; }
+.notes li[data-note] .ml-meta,
+.notes li[data-note] .ml-kicker { color: var(--site-soft); }
+.notes li[data-note] .ml-kicker { font-size: 14px; }
+.notes .all-link .ml-meta { display: none; }
+
+/* ---------- home: the end ---------- */
+.footer-email { display: none; }
+.metro-list .footer-email { display: inline; }
+.metro-list .footer-short { display: none; }
+.home-page .metro-list .home-footer { background: var(--ink); display: block; margin-top: 96px; }
+.footer-in { display: flex; flex-wrap: wrap; gap: 0 32px; margin: 0 auto; max-width: 1240px; padding: 64px 40px 48px; }
+.metro-list .home-footer a { align-items: center; color: var(--paper); display: flex; font-size: 16px; font-weight: 400; min-height: 44px; }
+.metro-list .home-footer a:first-child { flex-basis: 100%; font-size: 48px; font-weight: 600; margin-bottom: 24px; }
+.metro-list .home-footer a:first-child span { letter-spacing: -0.04em; }
+.metro-list .home-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.metro-list .home-footer a:focus-visible { box-shadow: none; outline-color: var(--paper); }
+
+@media (max-width: 960px) {
+	.site-hero .bio-copy p:first-child { font-size: 48px; }
+	.jump { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.cover--third { grid-column: span 3; }
+	.notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+	.site-bar { gap: 12px; padding: 12px 16px; }
+	.site-links { display: none; }
+	.view-toggle button,
+	.view-toggle a { gap: 4px; padding: 0 12px; }
+	html[data-view="map"] .site-id { background: color-mix(in srgb, var(--site-bg) 92%, transparent); border-radius: 12px; flex: 0 1 auto; margin-right: auto; padding: 4px 8px 4px 0; }
+
+	h2.block { font-size: 30px !important; padding: 16px !important; }
+	.home-page .site-hero { padding: 24px 16px 0; }
+	.site-hero .site-cursor { right: 4%; top: 40%; }
+	.site-hero .bio-copy p { font-size: 17px; }
+	.site-hero .bio-copy p:first-child { font-size: 39px; line-height: 1.08; margin-bottom: 20px; }
+	.jump { gap: 12px; margin-top: 32px; }
+	.jump .block { font-size: 22px; min-height: 96px; padding: 12px 16px; }
+
+	.site-sections { padding: 0 16px; }
+	.home-page .site-sections section { margin-top: 64px; }
+	.covers { gap: 12px; padding-top: 12px !important; }
+	.covers .row { margin-top: -12px; }
+	.cover { grid-column: 1 / -1; height: 400px; }
+	.cover--shot { grid-column: span 3; height: 236px; }
+	.cover--shot .cover-text { padding: 12px 12px 12px 16px; }
+	.cover--shot .cover-text a { font-size: 18px; }
+	.cover--shot .ml-meta { display: none; }
+	.cover--shot .cover-pic { margin-left: 16px; width: calc(100% - 16px); }
+	.row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+	.row .ml-meta { grid-column: 1 / -1; grid-row: 2; }
+	.post { grid-template-columns: minmax(0, 1fr); }
+	.metro-list .post a,
+	.more-writing .post a { font-size: 20px; }
+	.notes { column-gap: 12px; }
+	.footer-in { padding: 48px 16px 40px; }
+	.metro-list .home-footer a:first-child { font-size: 23px; margin-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.jump .block { transition: none; }
+	.jump .block:hover { transform: none; }
+}
+
+/* ---------- writing and notes pages ----------
+   The same light look as the home page (dark where the visitor's system is dark), over project-style.css. */
+html:has(> .writing-page),
+.writing-page {
+	--project-bg: #fbfbfa;
+	--project-primary: #161616;
+	--project-secondary: #676763;
+	--project-muted: #676763;
+	--project-border: rgba(22, 22, 22, 0.09);
+	--project-row-hover: rgba(22, 22, 22, 0.045);
+	--project-focus: rgba(22, 22, 22, 0.42);
+}
+@media (prefers-color-scheme: dark) {
+	html:has(> .writing-page),
+	.writing-page {
+		--project-bg: #0f0f0e;
+		--project-primary: #f1f1ed;
+		--project-secondary: #aaaaa4;
+		--project-muted: #aaaaa4;
+		--project-border: rgba(241, 241, 237, 0.1);
+		--project-row-hover: rgba(241, 241, 237, 0.07);
+		--project-focus: rgba(241, 241, 237, 0.45);
+	}
+}
+.writing-page .block--bar { font-size: 20px !important; line-height: 1.3 !important; margin: 8px auto 0 !important; max-width: 1160px !important; padding: 16px 24px !important; width: calc(100% - 80px); }
+.block-more { font-size: 16px; }
+.writing-page .container { max-width: 800px !important; padding: 48px 40px 0 !important; }
+.writing-page .writing-hero { gap: 12px !important; padding-bottom: 32px !important; }
+.writing-page .writing-hero h1 { font-size: clamp(36px, 4.4vw, 56px) !important; font-weight: 600 !important; letter-spacing: -0.04em; line-height: 1.08 !important; overflow-wrap: normal; text-wrap: balance; }
+.writing-page .writing-kicker { font-size: 16px !important; font-weight: 400 !important; }
+.writing-cta { align-self: flex-start; background: var(--project-primary); border-radius: 999px; color: var(--project-bg) !important; display: inline-flex; font-weight: 600; margin-top: 12px; padding: 12px 20px; }
+.writing-page main > section { gap: 12px !important; grid-template-columns: minmax(0, 1fr) !important; padding: 20px 0 !important; }
+.writing-page main h2 { color: var(--project-primary) !important; font-size: 20px !important; font-weight: 600 !important; }
+.writing-page main h3 { color: var(--project-primary) !important; font-size: 17px !important; font-weight: 600 !important; }
+.writing-page main p,
+.writing-page main li { font-size: 17px !important; font-weight: 400 !important; line-height: 1.65 !important; text-wrap: pretty; }
+.writing-page main .figure-note { font-size: 14px !important; }
+.writing-page .writing-copy a,
+.writing-page .notes-text a { text-decoration-color: var(--project-secondary); }
+.writing-page .writing-figure { background: transparent; border: 0; border-radius: 0; display: flex; flex-direction: column; }
+.writing-page .writing-figure > img,
+.writing-page .writing-figure > video { border-radius: 12px; }
+.writing-page .writing-figure figcaption { border: 0; font-size: 14px; font-weight: 400; letter-spacing: 0; order: 1; padding: 8px 0 0; text-transform: none; }
+.writing-page .writing-copy code,
+.writing-page .writing-figure code,
+.writing-page .draft-pill,
+.writing-page .file-pill,
+.writing-page .inline-fix span,
+.writing-page .inline-comment pre { background: var(--project-row-hover); }
+.writing-page .inline-comment pre code { background: transparent; }
+.writing-page .writing-thumb--text { background: var(--block-write); color: var(--ink); }
+.writing-page .writing-list,
+.writing-page .notes-feed { max-width: none; }
+.writing-page .writing-list-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.writing-page .writing-list-date { font-weight: 400; font-size: 14px; }
+.writing-page .writing-list-meta { font-size: 16px; font-weight: 400; }
+.writing-index-page .container { padding-bottom: 80px !important; }
+.more-writing { box-sizing: border-box; color: var(--site-text); margin: 80px auto 0; max-width: 1240px; padding: 0 40px 80px; }
+
+@media (max-width: 720px) {
+	.writing-page .block--bar { font-size: 17px !important; padding: 12px 16px !important; width: calc(100% - 32px); }
+	.writing-page .container { padding: 32px 16px 0 !important; }
+	.more-writing { margin-top: 64px; padding: 0 16px 64px; }
+}

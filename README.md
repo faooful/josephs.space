@@ -2,9 +2,17 @@
 
 Joseph Korol's site, served by GitHub Pages from `master`. Plain HTML, CSS and JS: nothing to install or build.
 
+## Site and Map
+
+The home page has two views, switched in the top bar: Site, a normal page, and Map, the metro map. New visitors get Site; the last choice is remembered in the browser. `/#site` and `/#map` link straight to one.
+
+Both come from the same list in `index.html` (`#metro-list`). Each `li[data-station]` is an item on the page and a station on the map: its first link's text is the station's title, `.ml-meta` its description, and `data-kicker`, `data-cta`, `data-preview` and the rest fill the station's page. The page can show items in any order; the map takes its order from `PLACES` in `js/metro.js`, and an item without a place there shows only on the page. Picture covers and looping clips live in `img/covers/` (clips: H.264, no audio, with their first frame as the poster).
+
+The bar, the Site view and the light look of `/writing` and `/notes` are in `css/site.css`; the toggle is `js/site.js`. The bar's markup is repeated in each page, since there is no build step.
+
 ## Adding a note
 
-Notes are short posts (one to three sentences, with an optional image). They show on [/notes](https://josephs.space/notes/), newest first, and the five newest are stations on the map's green Notes line, with an "All notes" station at the end.
+Notes are short posts (one to three sentences, with an optional image). They show on [/notes](https://josephs.space/notes/), newest first. The four newest show on the home page, and the five newest are stations on the map's green Notes line, with an "All notes" station at the end.
 
 1. Add a file named `notes/YYYY-MM-DD-slug.md`, for example `notes/2026-10-27-first-note.md`:
 

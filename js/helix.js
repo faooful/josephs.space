@@ -1,12 +1,11 @@
 // Cursor animation only - removed THREE.js helix code
 
-// Cursor animation
+// Cursor animation, for every cursor on the page (the home page has one in each of its views)
 function initCursorAnimation() {
-    const cursorContainer = document.querySelector('.cursor-container');
-    if (!cursorContainer) {
-        return;
-    }
+    document.querySelectorAll('.cursor-container').forEach(animateCursor);
+}
 
+function animateCursor(cursorContainer) {
     // Reduced motion: the cursor stays where the stylesheet puts it.
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
@@ -51,7 +50,7 @@ function initCursorAnimation() {
 
         // A page can steer the cursor (the home map sends it to a station and back).
         // The hook returns { top, left, delay } inside the header, or null for a random point.
-        const steer = typeof window.homeCursorTarget === 'function' ? window.homeCursorTarget(cursorWidth, cursorHeight) : null;
+        const steer = typeof window.homeCursorTarget === 'function' && header.id === 'metro-view' ? window.homeCursorTarget(cursorWidth, cursorHeight) : null;
         if (steer) {
             targetTop = Math.min(maxTop, Math.max(minTop, steer.top));
             targetLeft = Math.min(maxLeft, Math.max(minLeft, steer.left));

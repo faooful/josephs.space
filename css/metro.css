@@ -14,10 +14,21 @@
 	--map-card: #ffffff;
 	--map-card-edge: var(--home-border);
 	--map-card-edge-w: 1px;
+}
+
+/* ---------- Site or Map (html[data-view], js/site.js) ----------
+   In the Site view the map keeps its size but is not shown, so it is ready when asked for. Without script it never shows. */
+html:not([data-view="map"]) .metro-page .metro-view { opacity: 0; pointer-events: none; visibility: hidden; } /* opacity too: the map's passengers set their own visibility */
+html:not([data-view="map"]) .metro-dock,
+html:not([data-view="map"]) .in-map,
+html[data-view="map"] .in-site,
+html[data-view="map"] .metro-list { display: none; }
+html[data-view="map"] .metro-page {
 	height: 100vh;
 	height: 100dvh;
 	overflow: hidden;
 }
+.metro-page.is-paged { overflow: hidden; }
 
 @media (prefers-color-scheme: dark) {
 	.metro-page {
@@ -128,14 +139,6 @@
 .m-pulse { fill: none; pointer-events: none; stroke-width: 2; }
 
 /* ---------- overlays ---------- */
-.metro-ident {
-	left: 40px;
-	pointer-events: none;
-	position: fixed;
-	top: 32px;
-	z-index: 4;
-}
-
 .metro-dock {
 	bottom: 32px;
 	display: flex;
@@ -146,16 +149,6 @@
 	z-index: 4;
 }
 
-.m-swatch {
-	display: inline-block;
-	flex: none;
-	height: 4px;
-	width: 16px;
-}
-.m-swatch--case { background: var(--line-case); }
-.m-swatch--side { background: var(--line-side); }
-.m-swatch--write { background: var(--line-write); }
-.m-swatch--notes { background: var(--line-notes); }
 .m-line-key { flex: none; height: 12px; overflow: visible; width: 24px; }
 .m-line-key .k-line { stroke-width: 4; }
 .m-line-key .k-glyph { fill: var(--map-station); stroke: var(--home-primary); stroke-linejoin: round; stroke-width: 2; }
@@ -171,37 +164,6 @@
 	font-size: 12px;
 	font-weight: 460;
 }
-
-/* "Back to the map" inside the list */
-.ml-close {
-	align-items: center;
-	background: var(--map-card);
-	border: 1px solid var(--home-border);
-	border-radius: 12px;
-	color: var(--home-primary);
-	cursor: pointer;
-	display: inline-flex;
-	font-family: 'Inter', sans-serif;
-	font-size: 12px;
-	font-weight: 460;
-	height: 40px;
-	justify-content: center;
-	min-width: 40px;
-	padding: 0 12px;
-}
-.ml-close:hover { background: var(--home-row-hover); }
-.ml-close:focus-visible { box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
-
-.metro-list a {
-	color: var(--home-primary);
-	font-size: 14px;
-	font-weight: 460;
-	text-decoration: underline dotted 2px;
-	text-underline-offset: 4px;
-	width: fit-content;
-}
-.metro-list a:hover { color: var(--home-secondary); text-decoration-thickness: 3px; }
-.metro-list a:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--home-focus); outline: none; }
 
 /* ---------- station pages ----------
    A station opens as a page. Its line, drawn by metro.js on .mp-track, runs across the top; the page scrolls beneath it. */
@@ -462,7 +424,7 @@
 	.mp-media img { opacity: 1; transition: none; }
 }
 
-/* ---------- list fallback ---------- */
+/* ---------- skip link ---------- */
 .skip-link {
 	background: var(--map-card);
 	border: 1px solid var(--home-border);
@@ -477,53 +439,8 @@
 }
 .skip-link:focus { top: 16px; }
 
-.metro-page .metro-list {
-	background: var(--home-bg);
-	inset: 0;
-	overflow-y: auto;
-	position: fixed;
-	z-index: 8;
-}
-.metro-list-inner {
-	display: flex;
-	flex-direction: column;
-	gap: 32px;
-	margin: 0 auto;
-	max-width: min(var(--home-shell-width), 100vw);
-	padding: 64px 24px 56px;
-}
-.metro-list h2 { color: var(--home-primary); font-size: 16px !important; font-weight: 560; }
-.metro-list h3 { align-items: center; color: var(--home-secondary); display: flex; font-size: 14px; font-weight: 460; gap: 8px; margin: 0 0 8px; }
-.metro-list ul { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
-.metro-list li { display: flex; flex-direction: column; gap: 2px; }
-.metro-list .ml-meta { color: var(--home-secondary); font-size: 14px; font-weight: 400; line-height: 1.45; }
-.metro-list .ml-title { color: var(--home-primary); font-size: 14px; font-weight: 460; }
-.metro-list .ml-kicker { color: var(--home-muted); font-size: 12px; font-weight: 460; }
-.metro-list .coming-soon-badge { align-self: flex-start; }
-.metro-list .bio-copy p { color: var(--home-secondary); font-size: 14px; line-height: 1.55; margin: 0 0 8px; }
-.ml-head { align-items: center; display: flex; justify-content: space-between; }
-
-/* With script running, the list sits off screen for screen readers and keyboard users,
-   and opens as a page when asked for or when focus moves into it. Without script it is the page. */
-.js .metro-list:not(.is-open):not(:focus-within) {
-	clip-path: inset(50%);
-	height: 1px;
-	overflow: hidden;
-	width: 1px;
-}
-.metro-page:not(.js) .metro-view,
-.metro-page:not(.js) .metro-dock,
-.metro-page:not(.js) .ml-close { display: none; }
-
 /* ---------- phone ---------- */
 @media (max-width: 640px) {
-	.metro-ident {
-		background: color-mix(in srgb, var(--home-bg) 92%, transparent);
-		border-radius: 12px;
-		left: 16px;
-		padding: 8px 12px 8px 8px;
-		top: 16px;
-	}
 	.metro-dock {
 		background: color-mix(in srgb, var(--home-bg) 92%, transparent);
 		border: 1px solid var(--home-border);
@@ -534,7 +451,6 @@
 		right: 16px;
 	}
 	.metro-hint { display: block; }
-	.ml-close { height: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -553,8 +469,6 @@
 .m-pulse--notes { stroke: var(--line-notes); }
 .m-train--write .m-pax { fill: var(--home-primary); }
 .st--deco { cursor: default; }
-.metro-page .metro-list section { display: block; }
-.metro-list .ml-ident { color: var(--home-secondary); font-size: 14px; margin: 0; }
 
 /* ---------- a case study as a sheet ----------
    The case study is read in place, under its line. It widens past the reading column: the lead picture runs the full
@@ -618,3 +532,15 @@
 	.m-page .mp-case .mp-part-head { margin-bottom: 16px; position: static; }
 	.mp-onward-title { font-size: 26px; }
 }
+
+/* ---------- a station page in the Site view: the same page without its line ---------- */
+html:not([data-view="map"]) .m-page { --mp-head-h: 80px; }
+html:not([data-view="map"]) .mp-bg,
+html:not([data-view="map"]) .mp-head { background-image: none; }
+html:not([data-view="map"]) .mp-track,
+html:not([data-view="map"]) .mp-stops,
+html:not([data-view="map"]) .m-page .m-line-key,
+html:not([data-view="map"]) .mp-onward ul::before,
+html:not([data-view="map"]) .mp-onward-stop { display: none; }
+html:not([data-view="map"]) .m-page a.mp-onward-link.mp-onward-link { border-top: 1px solid var(--home-border); border-radius: 0; padding-left: 0; }
+html:not([data-view="map"]) .mp-article blockquote { border-left-color: var(--home-border); }

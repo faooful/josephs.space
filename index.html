@@ -4,20 +4,47 @@
     <meta charset="UTF-8">
     <title>Joseph Korol — Product Design & Leadership</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Joseph Korol, product designer. Case studies, side projects, writing and notes, drawn as a metro map.">
+    <meta name="description" content="Joseph Korol, product designer. Case studies, side projects, writing and notes, as a page or as a metro map.">
     <link rel="shortcut icon" href="img/favicon-32x32.png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/metro.css">
+    <link rel="stylesheet" href="css/site.css">
+    <script>
+      // Site or Map, before anything paints: a link can ask for one (#site, #map), otherwise the last one chosen, otherwise Site.
+      (function () {
+        var view = location.hash.slice(1);
+        if (view !== 'map' && view !== 'site') {
+          try { view = localStorage.getItem('view'); } catch (e) {}
+        }
+        document.documentElement.dataset.view = view === 'map' && location.hash !== '#metro-list' && location.hash !== '#list' ? 'map' : 'site';
+      })();
+    </script>
+    <script src="js/site.js" defer></script>
     <script src="js/helix.js" defer></script>
     <script src="js/notes.js" defer></script>
     <script src="js/metro.js" defer></script>
   </head>
   <body class="home-page metro-page">
-    <script>document.body.classList.add('js');</script>
-    <a class="skip-link" href="#metro-list" data-list="open">Skip to the list of pages</a>
+    <a class="skip-link" href="#metro-list">Skip to the site as a page</a>
+
+    <div class="site-bar">
+      <div class="site-id">
+        <img src="img/hat.png" width="36" height="36" alt="">
+        <div><h1 id="site-title"><a href="./">Joseph Korol</a></h1><p>Product Designer</p></div>
+      </div>
+      <nav class="site-links" aria-label="Elsewhere">
+        <a href="cv/Joseph Korol - Product Designer Resume.pdf" download target="_blank">CV</a>
+        <a href="https://faooful.github.io/book-club/" target="_blank" rel="noopener noreferrer">Reading</a>
+        <a href="https://www.linkedin.com/in/-jmw-/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+      <div class="view-toggle" role="group" aria-label="View" hidden>
+        <button type="button" data-set-view="site" aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Site</button>
+        <button type="button" data-set-view="map" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 13V6a3 3 0 0 1 3-3h1M13 3v7a3 3 0 0 1-3 3H9"/><circle cx="13" cy="3" r="1"/><circle cx="3" cy="13" r="1"/></svg>Map</button>
+      </div>
+    </div>
 
     <header class="metro-view" id="metro-view" tabindex="0" aria-label="Map of the site" aria-describedby="metro-keys">
       <div class="cursor-container home-cursor" aria-hidden="true">
@@ -30,12 +57,6 @@
       <p id="metro-keys" hidden>Arrow keys pan, plus and minus zoom, 0 resets the view, Tab moves between stations, Enter opens one as a page. On a page, the left and right arrow keys move between stations and Escape goes back to the map.</p>
     </header>
 
-    <div class="metro-ident identity">
-      <img class="wizard-hat" src="img/hat.png" alt="">
-      <h1 id="site-title">Joseph Korol</h1>
-      <p>Product Designer</p>
-    </div>
-
     <div class="metro-dock">
       <span class="metro-hint">Drag to explore · pinch to zoom · tap a station</span>
       <footer class="home-footer" aria-label="Contact links">
@@ -46,7 +67,8 @@
       </footer>
     </div>
 
-    <!-- A station's page. Its line straightens into the track across the top (metro.js draws it). -->
+    <!-- A station's page. In the Map view its line straightens into the track across the top (metro.js draws it);
+         in the Site view the same page shows without the line. -->
     <div class="m-page" id="metro-page" role="dialog" aria-modal="true" aria-labelledby="mp-title" hidden>
       <div class="mp-bg"></div>
       <div class="mp-scroll">
@@ -58,7 +80,7 @@
       <div class="mp-bar">
         <button class="mp-close" type="button">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Map</span>
+          <span class="in-map">Map</span><span class="in-site">Back</span>
         </button>
         <p class="mp-where"><span class="mp-line"></span><span class="mp-count"></span></p>
       </div>
@@ -68,92 +90,138 @@
       </nav>
     </div>
 
-    <!-- The list is the source of truth: the map reads its stations from it, and it is the page
-         without script, for screen readers, and behind the skip link. -->
-    <main class="metro-list" id="metro-list" tabindex="-1" aria-labelledby="ml-title">
-      <div class="metro-list-inner">
-        <div class="ml-head">
-          <div>
-            <p class="ml-ident">Joseph Korol · Product Designer</p>
-            <h2 id="ml-title">Everything on the map</h2>
-          </div>
-          <button class="ml-close" type="button" data-list="close">Back to the map</button>
-        </div>
+    <!-- The site as a normal page, and the source of truth for the map, which reads its stations from the
+         li[data-station] items here: the first link's text is the station's title. See the README. -->
+    <main class="metro-list" id="metro-list" tabindex="-1" aria-label="Case studies, writing, projects and notes">
+      <p class="ml-ident" hidden>Joseph Korol · Product Designer</p>
 
+      <header class="site-hero">
+        <div class="cursor-container site-cursor" aria-hidden="true">
+          <svg class="header-shape" viewBox="0 0 24 24" width="24" height="24">
+            <path d="M18.464 16.929c.448.894-.55 1.819-1.409 1.304l-6.54-3.924a1 1 0 0 0-1.03 0l-6.54 3.924c-.858.515-1.857-.41-1.41-1.305l7.57-15.14a1 1 0 0 1 1.79 0z" fill="#45A329"/>
+          </svg>
+          <div class="cursor-label">Online</div>
+        </div>
         <div class="bio-copy">
-          <p>I'm a Product Design Leader with over a decade of experience creating thoughtful, scalable products and helping teams deliver sustainable output at companies like Datadog, project44, Spotify, and Google.</p>
+          <p>I'm a Product Design Leader with over a decade of experience creating thoughtful, scalable products<span class="bio-more"> and helping teams deliver sustainable output at companies like Datadog, project44, Spotify, and Google</span>.</p>
           <p>Currently leading design on Datadog's Data Observability suite, shaping product surfaces that help teams detect, resolve, and prevent incidents in data and AI products.</p>
           <p>Beyond work, I solve the NYT crossword, play backgammon, <a href="writing/">write about design and tools</a>, read with friends, and build small tools when something in daily life starts asking for a better interface.</p>
         </div>
+        <nav class="jump" aria-label="Sections">
+          <a class="block block--case" href="#ml-case"><span>Case studies</span></a>
+          <a class="block block--write" href="#ml-write"><span>Writing</span></a>
+          <a class="block block--side" href="#ml-side"><span>Projects</span></a>
+          <a class="block block--notes" href="#ml-notes"><span>Notes</span></a>
+        </nav>
+      </header>
 
+      <div class="site-sections">
         <section data-line="case" aria-labelledby="ml-case">
-          <h3 id="ml-case"><i class="m-swatch m-swatch--case"></i>Case Studies</h3>
-          <ul>
-            <li data-station="datadog" data-kicker="Now" data-soon><span class="ml-title">Datadog</span><span class="ml-meta">Designing AI experiences</span><span class="coming-soon-badge">Coming soon</span></li>
-            <li data-station="p44" data-company="project44" data-preview="img/previews/p44" data-preview-alt="project44 diagram linking faster resolution, more shippers and operational efficiency" data-kicker="2023"><span class="ml-kicker">2023</span><a href="projects/p44.html" data-cta="Read case study">project44</a><span class="ml-meta">Surface and highlight logistics issues</span></li>
-            <li data-station="spotify" data-company="Spotify" data-preview="img/previews/spotify" data-preview-alt="Spotify account settings screens across web and mobile" data-kicker="2021"><span class="ml-kicker">2021</span><a href="projects/spotify.html" data-cta="Read case study">Spotify</a><span class="ml-meta">One account across the Spotify universe</span></li>
-            <li data-station="hologram" data-company="Hologram" data-preview="img/previews/hologram" data-preview-alt="Hologram onboarding flow mapped out as connected screens" data-kicker="2020"><span class="ml-kicker">2020</span><a href="projects/hologram.html" data-cta="Read case study">Hologram</a><span class="ml-meta">Better onboarding for an IoT connectivity platform</span></li>
-            <li data-station="google" data-company="Google" data-preview="img/previews/google" data-preview-alt="Google incident response tool showing an open incident and its timeline" data-kicker="2019"><span class="ml-kicker">2019</span><a href="projects/irm.html" data-cta="Read case study">Google</a><span class="ml-meta">Incident response tooling for critical moments</span></li>
-            <li data-station="slo" data-company="Google" data-preview="img/previews/slo" data-preview-alt="SLO Repository dashboard listing services with their error budgets" data-kicker="2019" data-label="SLO Repository"><span class="ml-kicker">2019</span><a href="projects/slo.html" data-cta="Read case study">Google SLO Repository</a><span class="ml-meta">An extensible system for monitoring services</span></li>
-            <li data-station="ubuntu" data-company="Ubuntu" data-preview="img/previews/ubuntu" data-preview-alt="Ubuntu JAAS canvas with connected application nodes" data-kicker="2017"><span class="ml-kicker">2017</span><a href="projects/jaas.html" data-cta="Read case study">Ubuntu</a><span class="ml-meta">Cloud orchestration from CLI to GUI</span></li>
-            <li data-station="cell" data-preview="img/previews/cell" data-preview-alt="Cell rendering 3D terrain and globe data in the browser" data-kicker="2016"><span class="ml-kicker">2016</span><a href="projects/cell.html" data-cta="Read case study">Cell</a><span class="ml-meta">Programmatic 3D data in the browser</span></li>
-            <li data-station="all-cases" data-kicker="Password protected" data-label="All case studies"><span class="ml-kicker">Password protected</span><a href="projects/projects.html" data-cta="Open the index">All case studies</a><span class="ml-meta">The full case study index, behind a password</span></li>
-          </ul>
-        </section>
-
-        <section data-line="side" aria-labelledby="ml-side">
-          <h3 id="ml-side"><i class="m-swatch m-swatch--side"></i>Side Projects</h3>
-          <ul>
-            <li data-station="slowwindow" data-preview="img/previews/slowwindow" data-preview-alt="Slow Window: a train window looking down the valley at Glenfinnan to a loch at sunset"><a href="https://faooful.github.io/slow-window/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Slow Window</a><span class="ml-meta">A slow train or boat ride on seven real routes, for your screen.</span></li>
-            <li data-station="seeds" data-preview="img/previews/seeds" data-preview-alt="Seeds of Invention: a circular tree of inventions in crayon colours, with rings for each century"><a href="https://faooful.github.io/seeds-of-invention/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Seeds of Invention</a><span class="ml-meta">A family tree of 312 inventions and what they led to.</span></li>
-            <li data-station="checkdeck" data-preview="img/previews/checkdeck" data-preview-alt="Checkdeck: toy chess pieces on a board in a forest clearing, with a deck of cards on a wooden tray beside it"><a href="https://faooful.github.io/Checkdeck/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Checkdeck</a><span class="ml-meta">Chess where a card decides your turn.</span></li>
-            <li data-station="keep" data-preview="img/previews/keep" data-preview-alt="Thornfield Keep: raiders marching up a hill road past towers, printed in two inks"><a href="https://faooful.github.io/thornfield-keep/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Thornfield Keep</a><span class="ml-meta">A tower defense game drawn entirely in code, in two inks.</span></li>
-            <li data-station="drift" data-preview="img/previews/drift" data-preview-alt="Drift reporting design system problems in a terminal"><a href="img/product-screens/drift.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Drift</a><span class="ml-meta">Keeps a codebase's design system from drifting.</span></li>
-            <li data-station="prmap" data-preview="img/previews/prmap" data-preview-alt="Designers PR Map globe with pull requests plotted by product area"><a href="img/product-screens/designers-pr-map.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Designers PR Map</a><span class="ml-meta">Shows designers shipping production PRs across their product areas.</span></li>
-            <li data-station="cli" data-preview="img/previews/cli" data-preview-alt="CLI Playground terminal running a demo command"><a href="img/product-screens/cli-playground.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">CLI Playground</a><span class="ml-meta">Demo environment for testing CLI commands while designing.</span></li>
-            <li data-station="obs" data-preview="img/previews/obs" data-preview-alt="The Observatory globe of Gielinor with the title Explore your Gielinor"><a href="https://observatory-lac.vercel.app/" target="_blank" rel="noopener noreferrer" data-cta="Open project">The Observatory</a><span class="ml-meta">Interactive OSRS globe with player-aware activity mapping.</span></li>
-            <li data-station="workbench" data-preview="img/previews/workbench" data-preview-alt="Markdown Workbench editor with markdown source beside its rendered preview"><a href="https://faooful.github.io/html-workbench/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Markdown Workbench</a><span class="ml-meta">Local editor that renders markdown side by side.</span></li>
-            <li data-station="signals" data-preview="img/previews/signals" data-preview-alt="Little Signals home screen tracking a baby's feeds and changes"><a href="https://little-signals.com/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Little Signals</a><span class="ml-meta">Shared baby tracking with lightweight analytics.</span></li>
-            <li data-station="mocking" data-preview="img/previews/mocking" data-preview-alt="Mockingbird wireframe of a page layout with a data table"><a href="https://faooful.github.io/mockingbird/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Mockingbird</a><span class="ml-meta">Visual wireframing and journey mapping.</span></li>
-            <li data-station="frost" data-preview="img/previews/frost" data-preview-alt="Frost dashboard summarising receipt totals with a spending chart"><a href="img/product-screens/frost.png" target="_blank" data-cta="View screenshot">Frost</a><span class="ml-meta">Local AI receipt and invoice analysis.</span></li>
-            <li data-station="dota" data-preview="img/previews/dota" data-preview-alt="Dota Quest showing a random hero, Viper, with its item build"><a href="https://faooful.github.io/DotaQuest/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Dota Quest</a><span class="ml-meta">Randomised hero and items for a unique Dota 2 experience.</span></li>
-            <li data-station="notetab" data-preview="img/previews/notetab" data-preview-alt="NoteTab colour-coded cards for questions, quotes, insights and actions"><a href="https://faooful.github.io/NoteTab-website/" target="_blank" rel="noopener noreferrer" data-cta="Open project">NoteTab</a><span class="ml-meta">Color-coded note cards in Chrome.</span></li>
-            <li data-station="reading" data-preview="img/previews/reading" data-preview-alt="Remote Book Club title card"><a href="https://faooful.github.io/book-club/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Reading</a><span class="ml-meta">Remote book club with friends.</span></li>
-            <li data-station="ffind" data-preview="img/previews/ffind" data-preview-alt="Figma Find plugin listing similar designs next to a Figma file"><a href="img/product-screens/figma-find.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Find</a><span class="ml-meta">Find similar designs across Figma teams.</span></li>
-            <li data-station="fsound" data-preview="img/previews/fsound" data-preview-alt="Figma Soundboard turning frames on a canvas into playable samples"><a href="img/product-screens/figma soundboard.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Soundboard</a><span class="ml-meta">Turns frame layout into playable samples.</span></li>
-            <li data-station="druids" data-preview="img/previews/druids" data-preview-alt="What the Druids guessing game asking which component is shown"><a href="img/product-screens/what the druids.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">What the Druids</a><span class="ml-meta">A design-system guessing game.</span></li>
+          <h2 class="block block--case" id="ml-case"><span>Case studies</span><span class="block-count" aria-hidden="true">8</span></h2>
+          <ul class="covers">
+            <li class="cover cover--half cover--shot" style="--cover: #1f3987; --cover-text: #ffffff" data-station="p44" data-company="project44" data-preview="img/previews/p44" data-preview-alt="project44 diagram linking faster resolution, more shippers and operational efficiency" data-kicker="2023">
+              <div class="cover-text"><a href="projects/p44.html" data-cta="Read case study">project44</a><span class="ml-meta">Surface and highlight logistics issues</span></div>
+              <img class="cover-pic" src="img/covers/project44.webp" width="900" height="504" alt="" loading="lazy" decoding="async">
+            </li>
+            <li class="cover cover--half cover--shot" style="--cover: #eeac54; --cover-text: #161616" data-station="spotify" data-company="Spotify" data-preview="img/previews/spotify" data-preview-alt="Spotify account settings screens across web and mobile" data-kicker="2021">
+              <div class="cover-text"><a href="projects/spotify.html" data-cta="Read case study">Spotify</a><span class="ml-meta">One account across the Spotify universe</span></div>
+              <img class="cover-pic" src="img/covers/spotify.webp" width="900" height="688" alt="" loading="lazy" decoding="async">
+            </li>
+            <li class="cover cover--half cover--shot" style="--cover: #d9dcf8; --cover-text: #161616" data-station="hologram" data-company="Hologram" data-preview="img/previews/hologram" data-preview-alt="Hologram onboarding flow mapped out as connected screens" data-kicker="2020">
+              <div class="cover-text"><a href="projects/hologram.html" data-cta="Read case study">Hologram</a><span class="ml-meta">Better onboarding for an IoT connectivity platform</span></div>
+              <img class="cover-pic" src="img/covers/hologram.webp" width="900" height="452" alt="" loading="lazy" decoding="async">
+            </li>
+            <li class="cover cover--half cover--shot" style="--cover: #c9dcd8; --cover-text: #161616" data-station="google" data-company="Google" data-preview="img/previews/google" data-preview-alt="Google incident response tool showing an open incident and its timeline" data-kicker="2019">
+              <div class="cover-text"><a href="projects/irm.html" data-cta="Read case study">Google</a><span class="ml-meta">Incident response tooling for critical moments</span></div>
+              <img class="cover-pic" src="img/covers/google.webp" width="900" height="687" alt="" loading="lazy" decoding="async">
+            </li>
+            <li class="row" data-station="datadog" data-kicker="Now" data-soon><span class="ml-title">Datadog</span><span class="ml-meta">Designing AI experiences</span><span class="coming-soon-badge">Coming soon</span></li>
+            <li class="row" data-station="slo" data-company="Google" data-preview="img/previews/slo" data-preview-alt="SLO Repository dashboard listing services with their error budgets" data-kicker="2019" data-label="SLO Repository"><a href="projects/slo.html" data-cta="Read case study">Google SLO Repository</a><span class="ml-meta">An extensible system for monitoring services</span><span class="ml-kicker">2019</span></li>
+            <li class="row" data-station="ubuntu" data-company="Ubuntu" data-preview="img/previews/ubuntu" data-preview-alt="Ubuntu JAAS canvas with connected application nodes" data-kicker="2017"><a href="projects/jaas.html" data-cta="Read case study">Ubuntu</a><span class="ml-meta">Cloud orchestration from CLI to GUI</span><span class="ml-kicker">2017</span></li>
+            <li class="row" data-station="cell" data-preview="img/previews/cell" data-preview-alt="Cell rendering 3D terrain and globe data in the browser" data-kicker="2016"><a href="projects/cell.html" data-cta="Read case study">Cell</a><span class="ml-meta">Programmatic 3D data in the browser</span><span class="ml-kicker">2016</span></li>
+            <li class="row" data-station="all-cases" data-kicker="Password protected" data-label="All case studies"><a href="projects/projects.html" data-cta="Open the index">All case studies</a><span class="ml-meta">The full case study index, behind a password</span><span class="ml-kicker">Password protected</span></li>
           </ul>
         </section>
 
         <section data-line="write" aria-labelledby="ml-write">
-          <h3 id="ml-write"><i class="m-swatch m-swatch--write"></i>Writing</h3>
-          <ul>
-            <li data-station="slowwindow" data-kicker="Dec 24, 2026 · 3 min read"><span class="ml-kicker">Dec 24, 2026 · 3 min read</span><a href="writing/building-slow-window.html" data-cta="Read the post">Building Slow Window, a train ride that asks nothing of you.</a></li>
-            <li data-station="seeds" data-kicker="Dec 24, 2026 · 3 min read"><span class="ml-kicker">Dec 24, 2026 · 3 min read</span><a href="writing/building-seeds-of-invention.html" data-cta="Read the post">Building Seeds of Invention, a family tree for the things we made.</a></li>
-            <li data-station="checkdeck" data-kicker="Dec 11, 2026 · 3 min read"><span class="ml-kicker">Dec 11, 2026 · 3 min read</span><a href="writing/building-checkdeck.html" data-cta="Read the post">Building Checkdeck, chess where a card decides your turn.</a></li>
-            <li data-station="keep" data-kicker="Dec 7, 2026 · 4 min read"><span class="ml-kicker">Dec 7, 2026 · 4 min read</span><a href="writing/building-thornfield-keep.html" data-cta="Read the post">Building Thornfield Keep, a tower defense game printed in two inks.</a></li>
-            <li data-station="drift" data-kicker="Oct 23, 2026 · 3 min read"><span class="ml-kicker">Oct 23, 2026 · 3 min read</span><a href="writing/building-drift.html" data-cta="Read the post">Building Drift, a small tool for keeping a design system from wandering off.</a></li>
-            <li data-station="postcards" data-preview="img/previews/postcards" data-preview-alt="Deck of hand-drawn postcards fanned along an arc" data-kicker="Sep 27, 2026 · 5 min read" data-label="Postcards"><span class="ml-kicker">Sep 27, 2026 · 5 min read</span><a href="writing/building-postcards.html" data-cta="Read the post">Building Postcards, a passive collection of whimsical stories.</a></li>
-            <li data-station="obs" data-kicker="Jun 23, 2026 · 8 min read"><span class="ml-kicker">Jun 23, 2026 · 8 min read</span><a href="writing/building-the-observatory.html" data-cta="Read the post">Building The Observatory, a little globe of Gielinor in the browser.</a></li>
-            <li data-station="taste" data-kicker="Jun 2, 2026 · 5 min read" data-label="Scaling taste"><span class="ml-kicker">Jun 2, 2026 · 5 min read</span><a href="writing/scaling-designer-taste.html" data-cta="Read the post">Scaling designer taste when agents do most of the building.</a></li>
-            <li data-station="writing-index"><a href="writing/" data-cta="Read all writing">All writing</a><span class="ml-meta">Every post, newest first.</span></li>
+          <h2 class="block block--write" id="ml-write"><span>Writing</span><span class="block-count" aria-hidden="true">8</span></h2>
+          <ul class="posts">
+            <li class="post" data-station="slowwindow" data-kicker="Dec 24, 2026 · 3 min read"><a href="writing/building-slow-window.html" data-cta="Read the post"><b>Building Slow Window</b><span>, a train ride that asks nothing of you.</span></a><span class="ml-kicker">Dec 24, 2026 · 3 min read</span></li>
+            <li class="post" data-station="seeds" data-kicker="Dec 24, 2026 · 3 min read"><a href="writing/building-seeds-of-invention.html" data-cta="Read the post"><b>Building Seeds of Invention</b><span>, a family tree for the things we made.</span></a><span class="ml-kicker">Dec 24, 2026 · 3 min read</span></li>
+            <li class="post" data-station="checkdeck" data-kicker="Dec 11, 2026 · 3 min read"><a href="writing/building-checkdeck.html" data-cta="Read the post"><b>Building Checkdeck</b><span>, chess where a card decides your turn.</span></a><span class="ml-kicker">Dec 11, 2026 · 3 min read</span></li>
+            <li class="post" data-station="keep" data-kicker="Dec 7, 2026 · 4 min read"><a href="writing/building-thornfield-keep.html" data-cta="Read the post"><b>Building Thornfield Keep</b><span>, a tower defense game printed in two inks.</span></a><span class="ml-kicker">Dec 7, 2026 · 4 min read</span></li>
+            <li class="post" data-station="drift" data-kicker="Oct 23, 2026 · 3 min read"><a href="writing/building-drift.html" data-cta="Read the post"><b>Building Drift</b><span>, a small tool for keeping a design system from wandering off.</span></a><span class="ml-kicker">Oct 23, 2026 · 3 min read</span></li>
+            <li class="post" data-station="postcards" data-preview="img/previews/postcards" data-preview-alt="Deck of hand-drawn postcards fanned along an arc" data-kicker="Sep 27, 2026 · 5 min read" data-label="Postcards"><a href="writing/building-postcards.html" data-cta="Read the post"><b>Building Postcards</b><span>, a passive collection of whimsical stories.</span></a><span class="ml-kicker">Sep 27, 2026 · 5 min read</span></li>
+            <li class="post" data-station="obs" data-kicker="Jun 23, 2026 · 8 min read"><a href="writing/building-the-observatory.html" data-cta="Read the post"><b>Building The Observatory</b><span>, a little globe of Gielinor in the browser.</span></a><span class="ml-kicker">Jun 23, 2026 · 8 min read</span></li>
+            <li class="post" data-station="taste" data-kicker="Jun 2, 2026 · 5 min read" data-label="Scaling taste"><a href="writing/scaling-designer-taste.html" data-cta="Read the post"><b>Scaling designer taste</b><span> when agents do most of the building.</span></a><span class="ml-kicker">Jun 2, 2026 · 5 min read</span></li>
+            <li class="all-link" data-station="writing-index"><a href="writing/" data-cta="Read all writing">All writing</a><span class="ml-meta" hidden>Every post, newest first.</span></li>
+          </ul>
+        </section>
+
+        <section data-line="side" aria-labelledby="ml-side">
+          <h2 class="block block--side" id="ml-side"><span>Projects</span><span class="block-count" aria-hidden="true">18</span></h2>
+          <ul class="covers">
+            <li class="cover cover--wide" style="--cover: #c3aec6; --cover-text: #161616" data-station="slowwindow" data-preview="img/previews/slowwindow" data-preview-alt="Slow Window: a train window looking down the valley at Glenfinnan to a loch at sunset">
+              <div class="cover-text"><a href="https://faooful.github.io/slow-window/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Slow Window</a><span class="ml-meta">A slow train or boat ride on seven real routes, for your screen.</span></div>
+              <video class="cover-pic" poster="img/covers/slow-window.webp" src="img/covers/slow-window.mp4" width="1120" height="640" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <div class="cover-pills"><span class="cover-pill" aria-hidden="true">Open</span><a class="cover-pill" href="writing/building-slow-window.html">How it was built</a></div>
+            </li>
+            <li class="cover cover--half" style="--cover: #f1cd76; --cover-text: #161616" data-station="checkdeck" data-preview="img/previews/checkdeck" data-preview-alt="Checkdeck: toy chess pieces on a board in a forest clearing, with a deck of cards on a wooden tray beside it">
+              <div class="cover-text"><a href="https://faooful.github.io/Checkdeck/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Checkdeck</a><span class="ml-meta">Chess where a card decides your turn.</span></div>
+              <video class="cover-pic" poster="img/covers/checkdeck.webp" src="img/covers/checkdeck.mp4" width="734" height="484" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <div class="cover-pills"><span class="cover-pill" aria-hidden="true">Play</span><a class="cover-pill" href="writing/building-checkdeck.html">How it was built</a></div>
+            </li>
+            <li class="cover cover--half cover--top" style="--cover: #ede1ca; --cover-text: #161616" data-station="keep" data-preview="img/previews/keep" data-preview-alt="Thornfield Keep: raiders marching up a hill road past towers, printed in two inks">
+              <div class="cover-text"><a href="https://faooful.github.io/thornfield-keep/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Thornfield Keep</a><span class="ml-meta">A tower defense game drawn entirely in code, in two inks.</span></div>
+              <img class="cover-pic" src="img/covers/thornfield-keep.webp" width="880" height="720" alt="" loading="lazy" decoding="async">
+              <div class="cover-pills"><span class="cover-pill" aria-hidden="true">Play</span><a class="cover-pill" href="writing/building-thornfield-keep.html">How it was built</a></div>
+            </li>
+            <li class="cover cover--third cover--edge cover--low" style="--cover: #f7f6f0; --cover-text: #161616" data-station="seeds" data-preview="img/previews/seeds" data-preview-alt="Seeds of Invention: a circular tree of inventions in crayon colours, with rings for each century">
+              <div class="cover-text"><a href="https://faooful.github.io/seeds-of-invention/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Seeds of Invention</a><span class="ml-meta">A family tree of 312 inventions and what they led to.</span></div>
+              <img class="cover-pic" src="img/covers/seeds.webp" width="1020" height="670" alt="" loading="lazy" decoding="async">
+              <div class="cover-pills"><span class="cover-pill" aria-hidden="true">Open</span><a class="cover-pill" href="writing/building-seeds-of-invention.html">How it was built</a></div>
+            </li>
+            <li class="cover cover--third cover--fit" style="--cover: #1b1b1b; --cover-text: #ffffff" data-station="drift" data-preview="img/previews/drift" data-preview-alt="Drift reporting design system problems in a terminal">
+              <div class="cover-text"><a href="img/product-screens/drift.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Drift</a><span class="ml-meta">Keeps a codebase's design system from drifting.</span></div>
+              <video class="cover-pic" poster="img/covers/drift.webp" src="img/covers/drift.mp4" width="860" height="500" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <div class="cover-pills"><span class="cover-pill" aria-hidden="true">Watch</span><a class="cover-pill" href="writing/building-drift.html">How it was built</a></div>
+            </li>
+            <li class="cover cover--third" style="--cover: #030606; --cover-text: #ffffff" data-station="obs" data-preview="img/previews/obs" data-preview-alt="The Observatory globe of Gielinor with the title Explore your Gielinor">
+              <div class="cover-text"><a href="https://observatory-lac.vercel.app/" target="_blank" rel="noopener noreferrer" data-cta="Open project">The Observatory</a><span class="ml-meta">Interactive OSRS globe with player-aware activity mapping.</span></div>
+              <video class="cover-pic" poster="img/covers/observatory.webp" src="img/covers/observatory.mp4" width="460" height="380" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <div class="cover-pills"><span class="cover-pill" aria-hidden="true">Open</span><a class="cover-pill" href="writing/building-the-observatory.html">How it was built</a></div>
+            </li>
+            <li class="row" data-station="prmap" data-preview="img/previews/prmap" data-preview-alt="Designers PR Map globe with pull requests plotted by product area"><a href="img/product-screens/designers-pr-map.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Designers PR Map</a><span class="ml-meta">Shows designers shipping production PRs across their product areas.</span><span class="ml-kicker" aria-hidden="true">Watch</span></li>
+            <li class="row" data-station="cli" data-preview="img/previews/cli" data-preview-alt="CLI Playground terminal running a demo command"><a href="img/product-screens/cli-playground.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">CLI Playground</a><span class="ml-meta">Demo environment for testing CLI commands while designing.</span><span class="ml-kicker" aria-hidden="true">Watch</span></li>
+            <li class="row" data-station="workbench" data-preview="img/previews/workbench" data-preview-alt="Markdown Workbench editor with markdown source beside its rendered preview"><a href="https://faooful.github.io/html-workbench/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Markdown Workbench</a><span class="ml-meta">Local editor that renders markdown side by side.</span><span class="ml-kicker" aria-hidden="true">Open</span></li>
+            <li class="row" data-station="signals" data-preview="img/previews/signals" data-preview-alt="Little Signals home screen tracking a baby's feeds and changes"><a href="https://little-signals.com/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Little Signals</a><span class="ml-meta">Shared baby tracking with lightweight analytics.</span><span class="ml-kicker" aria-hidden="true">Open</span></li>
+            <li class="row" data-station="mocking" data-preview="img/previews/mocking" data-preview-alt="Mockingbird wireframe of a page layout with a data table"><a href="https://faooful.github.io/mockingbird/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Mockingbird</a><span class="ml-meta">Visual wireframing and journey mapping.</span><span class="ml-kicker" aria-hidden="true">Open</span></li>
+            <li class="row" data-station="frost" data-preview="img/previews/frost" data-preview-alt="Frost dashboard summarising receipt totals with a spending chart"><a href="img/product-screens/frost.png" target="_blank" data-cta="View screenshot">Frost</a><span class="ml-meta">Local AI receipt and invoice analysis.</span><span class="ml-kicker" aria-hidden="true">View</span></li>
+            <li class="row" data-station="dota" data-preview="img/previews/dota" data-preview-alt="Dota Quest showing a random hero, Viper, with its item build"><a href="https://faooful.github.io/DotaQuest/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Dota Quest</a><span class="ml-meta">Randomised hero and items for a unique Dota 2 experience.</span><span class="ml-kicker" aria-hidden="true">Open</span></li>
+            <li class="row" data-station="notetab" data-preview="img/previews/notetab" data-preview-alt="NoteTab colour-coded cards for questions, quotes, insights and actions"><a href="https://faooful.github.io/NoteTab-website/" target="_blank" rel="noopener noreferrer" data-cta="Open project">NoteTab</a><span class="ml-meta">Color-coded note cards in Chrome.</span><span class="ml-kicker" aria-hidden="true">Open</span></li>
+            <li class="row" data-station="reading" data-preview="img/previews/reading" data-preview-alt="Remote Book Club title card"><a href="https://faooful.github.io/book-club/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Reading</a><span class="ml-meta">Remote book club with friends.</span><span class="ml-kicker" aria-hidden="true">Open</span></li>
+            <li class="row" data-station="ffind" data-preview="img/previews/ffind" data-preview-alt="Figma Find plugin listing similar designs next to a Figma file"><a href="img/product-screens/figma-find.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Find</a><span class="ml-meta">Find similar designs across Figma teams.</span><span class="ml-kicker" aria-hidden="true">Watch</span></li>
+            <li class="row" data-station="fsound" data-preview="img/previews/fsound" data-preview-alt="Figma Soundboard turning frames on a canvas into playable samples"><a href="img/product-screens/figma soundboard.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Soundboard</a><span class="ml-meta">Turns frame layout into playable samples.</span><span class="ml-kicker" aria-hidden="true">Watch</span></li>
+            <li class="row" data-station="druids" data-preview="img/previews/druids" data-preview-alt="What the Druids guessing game asking which component is shown"><a href="img/product-screens/what the druids.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">What the Druids</a><span class="ml-meta">A design-system guessing game.</span><span class="ml-kicker" aria-hidden="true">Watch</span></li>
           </ul>
         </section>
 
         <section data-line="notes" aria-labelledby="ml-notes">
-          <h3 id="ml-notes"><i class="m-swatch m-swatch--notes"></i>Notes</h3>
-          <ul>
-            <li><span class="ml-title">Notes</span><span class="coming-soon-badge">Coming soon</span></li>
+          <h2 class="block block--notes" id="ml-notes"><span>Notes</span></h2>
+          <ul class="notes">
+            <li class="row"><span class="ml-title">Notes</span><span class="coming-soon-badge">Coming soon</span></li>
           </ul>
         </section>
+      </div>
 
-        <footer class="home-footer" aria-label="Contact links">
-          <a href="mailto:joseph.m.korol@gmail.com">Email</a>
+      <footer class="home-footer" aria-label="Contact links">
+        <div class="footer-in">
+          <a href="mailto:joseph.m.korol@gmail.com"><span class="footer-email">joseph.m.korol@gmail.com</span><span class="footer-short">Email</span></a>
           <a href="cv/Joseph Korol - Product Designer Resume.pdf" download target="_blank">CV</a>
           <a href="https://faooful.github.io/book-club/" target="_blank" rel="noopener noreferrer">Reading</a>
           <a href="https://www.linkedin.com/in/-jmw-/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </main>
   </body>
 </html>
