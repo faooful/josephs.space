@@ -2,6 +2,16 @@
 
 Joseph Korol's site, served by GitHub Pages from `master`. Plain HTML, CSS and JS: nothing to install or build.
 
+## Site and Map
+
+`index.html` has two views, switched on the right of the top bar: Site, a normal page, and Map, the metro map. New visitors get Site; the last choice is remembered in the browser. `/#site` and `/#map` link straight to one.
+
+In Site, `index.html` holds three pages: Home (the bio, the project cards, then work case studies and writing as rows; the hat links to it), Projects (`/#projects`, the same cards and then the other projects as rows; `data-page="home projects"` puts a section on both) and Work (`/#work`, the case studies with a line on each). Writing and Notes are their own pages.
+
+Both views come from the same list in `index.html` (`#metro-list`). Each `li[data-station]` is an item on a page and a station on the map: its first link's text is the station's title, `.ml-meta` its description, and `data-kicker`, `data-cta`, `data-preview` and the rest fill the station's page. The page can show items in any order; the map takes its order from `PLACES` in `js/metro.js`, and an item without a place there shows only on the page. A project card's button says what it does: Play for games, Watch for clips, View for the rest. Company logos live in `img/logos/` (96px squares). Card pictures and looping clips live in `img/covers/` (clips: H.264, no audio, with their first frame as the poster).
+
+A new post needs a row in `index.html` and in `writing/index.html`. The bar, the Site view and the light look of `/writing` and `/notes` are in `css/site.css`; the toggle and pages are `js/site.js`. The bar's markup is repeated in each page, since there is no build step.
+
 ## Adding a note
 
 Notes are short posts (one to three sentences, with an optional image). They show on [/notes](https://josephs.space/notes/), newest first, and the five newest are stations on the map's green Notes line, with an "All notes" station at the end.
@@ -30,6 +40,6 @@ How it works: GitHub Pages builds this repo with Jekyll, and `notes/index.json` 
 
 ## Analytics
 
-Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies), and the numbers are at <https://josephs-space.goatcounter.com>. `js/analytics.js` counts page loads, stations opened on the map (as `/#/case/p44` and so on), and clicks on outside links, email, the CV and demos. The case study pages in `projects/` don't load it, because they redirect to their station. Give any other new page `<script src="../js/analytics.js" defer></script>` in its head.
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies), and the numbers are at <https://josephs-space.goatcounter.com>. `js/analytics.js` counts page loads, the pages within `index.html` (`/`, `/#projects`, `/#work`, and `/#map` for the map), case studies and stations opened over them (as `/#/case/p44` and so on), and clicks on outside links, email, the CV and demos. The case study pages in `projects/` don't load it, because they redirect to their station. Give any other new page `<script src="../js/analytics.js" defer></script>` in its head.
 
 To leave out your own visits, open <https://josephs.space/#toggle-goatcounter> once in each browser you use.

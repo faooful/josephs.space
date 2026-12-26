@@ -10,13 +10,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/project-style.css?v=redesign">
+    <link rel="stylesheet" href="../css/site.css">
     <script src="../js/analytics.js" defer></script>
   </head>
   <body class="writing-page writing-index-page">
+    <div class="site-bar">
+      <a class="site-hat" href="../" aria-label="Joseph Korol, home"><img src="../img/hat.png" width="28" height="28" alt=""></a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="../#projects">Projects</a>
+        <a href="../#work">Work</a>
+        <a href="./" aria-current="page">Writing</a>
+        <a href="../notes/">Notes</a>
+      </nav>
+      <nav class="view-toggle" aria-label="View">
+        <a href="../#site" aria-current="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Site</a>
+        <a href="../#map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 13V6a3 3 0 0 1 3-3h1M13 3v7a3 3 0 0 1-3 3H9"/><circle cx="13" cy="3" r="1"/><circle cx="3" cy="13" r="1"/></svg>Map</a>
+      </nav>
+    </div>
+
     <div class="container">
       <header class="writing-hero">
-        <span><a href="../" class="pill-link">Back home</a></span>
-        <p class="writing-kicker">Writing</p>
         <h1>Notes on design, tools, and taste as the work changes.</h1>
       </header>
 
@@ -24,72 +37,16 @@
         <section>
           <div class="section-col1"></div>
           <div class="section-col2">
-            <div class="writing-list">
-              <a class="writing-list-item" href="building-slow-window.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/slow-window-400.webp" srcset="../img/writing/thumbs/slow-window-400.webp 400w, ../img/writing/thumbs/slow-window-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="Slow Window's train window looking down the valley at Glenfinnan at sunset" loading="eager" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Dec 24, 2026 · 3 min read</span>
-                  <span class="writing-list-title">Building Slow Window, a train ride that asks nothing of you.</span>
-                  <span class="writing-list-meta" title="How survey data, a real sun and a hand-drawn sky became a slow window seat on seven real train and boat routes.">How survey data, a real sun and a hand-drawn sky became a slow window seat on seven real train and boat routes.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="building-seeds-of-invention.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/seeds-400.webp" srcset="../img/writing/thumbs/seeds-400.webp 400w, ../img/writing/thumbs/seeds-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="Seeds of Invention’s circular tree of inventions in crayon colours" loading="lazy" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Dec 24, 2026 · 3 min read</span>
-                  <span class="writing-list-title">Building Seeds of Invention, a family tree for the things we made.</span>
-                  <span class="writing-list-meta" title="How a tree of 62 inventions grew to 312, with rings for centuries, a source behind every link, and a dashed line for the stories nobody can prove.">How a tree of 62 inventions grew to 312, with rings for centuries, a source behind every link, and a dashed line for the stories nobody can prove.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="building-checkdeck.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/checkdeck-400.webp" srcset="../img/writing/thumbs/checkdeck-400.webp 400w, ../img/writing/thumbs/checkdeck-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="Checkdeck's toy chess board in a forest clearing with the deck on a tray" loading="lazy" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Dec 11, 2026 · 3 min read</span>
-                  <span class="writing-list-title">Building Checkdeck, chess where a card decides your turn.</span>
-                  <span class="writing-list-meta" title="How a one-day build turned a deck of move cards into a chess variant, with a toy forest that changes with the seasons and online play through a public relay.">How a one-day build turned a deck of move cards into a chess variant, with a toy forest that changes with the seasons and online play through a public relay.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="building-thornfield-keep.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/thornfield-400.webp" srcset="../img/writing/thumbs/thornfield-400.webp 400w, ../img/writing/thumbs/thornfield-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="Thornfield Keep's hill in two inks with raiders on the road" loading="lazy" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Dec 7, 2026 · 4 min read</span>
-                  <span class="writing-list-title">Building Thornfield Keep, a tower defense game printed in two inks.</span>
-                  <span class="writing-list-meta" title="How a four-day, multi-agent build became a forty-wave tower defense game, then got reprinted in two inks with every picture and letter drawn by code.">How a four-day, multi-agent build became a forty-wave tower defense game, then got reprinted in two inks with every picture and letter drawn by code.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="building-drift.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/drift-400.webp" srcset="../img/writing/thumbs/drift-400.webp 400w, ../img/writing/thumbs/drift-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="Terminal running drift against a project" loading="lazy" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Oct 23, 2026 · 3 min read</span>
-                  <span class="writing-list-title">Building Drift, a small tool for keeping a design system from wandering off.</span>
-                  <span class="writing-list-meta" title="How a CLI and GitHub Action learned to lint against a baseline, suggest rules from merged history, and serve a local design-system library.">How a CLI and GitHub Action learned to lint against a baseline, suggest rules from merged history, and serve a local design-system library.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="building-postcards.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/postcards-400.webp" srcset="../img/writing/thumbs/postcards-400.webp 400w, ../img/writing/thumbs/postcards-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="Postcards deck of illustrated story cards on an arc" loading="lazy" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Sep 27, 2026 · 5 min read</span>
-                  <span class="writing-list-title">Building Postcards, a passive collection of whimsical stories.</span>
-                  <span class="writing-list-meta" title="How a local Markdown folder became a quiet place where agent-written stories can accumulate, complete with deterministic stamps and a reading experience that stays out of the way.">How a local Markdown folder became a quiet place where agent-written stories can accumulate, complete with deterministic stamps and a reading experience that stays out of the way.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="building-the-observatory.html">
-                <img class="writing-thumb" src="../img/writing/thumbs/observatory-400.webp" srcset="../img/writing/thumbs/observatory-400.webp 400w, ../img/writing/thumbs/observatory-800.webp 800w" sizes="(max-width: 760px) 100vw, 200px" width="400" height="250" alt="3D globe of Gielinor in the browser" loading="lazy" decoding="async">
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Jun 23, 2026 · 8 min read</span>
-                  <span class="writing-list-title">Building The Observatory, a little globe of Gielinor in the browser.</span>
-                  <span class="writing-list-meta" title="How an OSRS map experiment turned into a streaming Three.js globe, a player-aware activity layer, and a deployment split between Vercel and Cloudflare R2.">How an OSRS map experiment turned into a streaming Three.js globe, a player-aware activity layer, and a deployment split between Vercel and Cloudflare R2.</span>
-                </span>
-              </a>
-              <a class="writing-list-item" href="scaling-designer-taste.html">
-                <span class="writing-thumb writing-thumb--text" aria-hidden="true">Taste</span>
-                <span class="writing-list-text">
-                  <span class="writing-list-date">Jun 2, 2026 · 5 min read</span>
-                  <span class="writing-list-title">Scaling designer taste when agents do most of the building.</span>
-                  <span class="writing-list-meta" title="How design judgement, review skills, and live component context can make agents work with an internal design system instead of guessing around it.">How design judgement, review skills, and live component context can make agents work with an internal design system instead of guessing around it.</span>
-                </span>
-              </a>
-            </div>
+            <ul class="rows">
+              <li class="row"><a href="building-slow-window.html"><b>Building Slow Window</b><span>, a train ride that asks nothing of you.</span></a><span class="row-end">Dec 2026</span></li>
+              <li class="row"><a href="building-seeds-of-invention.html"><b>Building Seeds of Invention</b><span>, a family tree for the things we made.</span></a><span class="row-end">Dec 2026</span></li>
+              <li class="row"><a href="building-checkdeck.html"><b>Building Checkdeck</b><span>, chess where a card decides your turn.</span></a><span class="row-end">Dec 2026</span></li>
+              <li class="row"><a href="building-thornfield-keep.html"><b>Building Thornfield Keep</b><span>, a tower defense game printed in two inks.</span></a><span class="row-end">Dec 2026</span></li>
+              <li class="row"><a href="building-drift.html"><b>Building Drift</b><span>, a small tool for keeping a design system from wandering off.</span></a><span class="row-end">Oct 2026</span></li>
+              <li class="row"><a href="building-postcards.html"><b>Building Postcards</b><span>, a passive collection of whimsical stories.</span></a><span class="row-end">Sep 2026</span></li>
+              <li class="row"><a href="building-the-observatory.html"><b>Building The Observatory</b><span>, a little globe of Gielinor in the browser.</span></a><span class="row-end">Jun 2026</span></li>
+              <li class="row"><a href="scaling-designer-taste.html"><b>Scaling designer taste</b><span> when agents do most of the building.</span></a><span class="row-end">Jun 2026</span></li>
+            </ul>
           </div>
         </section>
       </main>

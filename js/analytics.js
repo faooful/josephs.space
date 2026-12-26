@@ -1,6 +1,7 @@
 /* Visitor counts, kept by GoatCounter (no cookies, no personal data). Joe's dashboard: https://josephs-space.goatcounter.com
-   Counts each page load, each station opened on the map (metro.js calls siteStats.view), and clicks that leave
-   the site: outside links, email, the CV and demo files.
+   Counts each page load, the pages within index.html (Home, Projects, Work and the map), each case study or station
+   opened over them (metro.js calls siteStats.view), and clicks that leave the site: outside links, email, the CV and
+   demo files.
    To leave your own visits out, open https://josephs.space/#toggle-goatcounter once in each browser you use. */
 (function () {
 	const CODE = 'josephs-space'; // the name chosen when signing up at goatcounter.com
@@ -27,10 +28,23 @@
 		return;
 	}
 
+	// index.html says what it is showing in html[data-view] and html[data-page] (js/site.js)
+	const shown = document.documentElement.dataset;
+	let counted = '';
+	function countPage() {
+		const part = shown.view === 'map' ? 'map' : shown.page && shown.page !== 'home' ? shown.page : '';
+		const path = location.pathname + (part && '#' + part);
+		if (path !== counted) {
+			counted = path;
+			send({ path, title: part === 'map' ? 'Map - Joseph Korol' : document.title });
+		}
+	}
 	// a link straight to a station is counted by the map, as that station
 	if (!location.hash.startsWith('#/')) {
-		send({ path: location.pathname, title: document.title });
+		countPage();
 	}
+	// an observer hears one change when the view and the page move together, so nothing passed through is counted
+	new MutationObserver(countPage).observe(document.documentElement, { attributeFilter: ['data-view', 'data-page'] });
 
 	function eventFor(a) {
 		const url = new URL(a.href, location.href);

@@ -2,7 +2,7 @@
 
 // Cursor animation
 function initCursorAnimation() {
-    const cursorContainer = document.querySelector('.cursor-container');
+    const cursorContainer = document.querySelector('.cursor-container:not(.home-cursor)'); // the home map moves its own (metro.js)
     if (!cursorContainer) {
         return;
     }
@@ -45,18 +45,9 @@ function initCursorAnimation() {
         const maxLeft = Math.max(minLeft, headerWidth - cursorWidth - 4);
         const validTopRange = Math.max(0, maxTop - minTop);
         const validLeftRange = Math.max(0, maxLeft - minLeft);
-        let targetTop = validTopRange > 0 ? Math.random() * validTopRange + minTop : minTop;
-        let targetLeft = validLeftRange > 0 ? Math.random() * validLeftRange + minLeft : minLeft;
-        let nextDelay = Math.random() * 10000;
-
-        // A page can steer the cursor (the home map sends it to a station and back).
-        // The hook returns { top, left, delay } inside the header, or null for a random point.
-        const steer = typeof window.homeCursorTarget === 'function' ? window.homeCursorTarget(cursorWidth, cursorHeight) : null;
-        if (steer) {
-            targetTop = Math.min(maxTop, Math.max(minTop, steer.top));
-            targetLeft = Math.min(maxLeft, Math.max(minLeft, steer.left));
-            nextDelay = steer.delay;
-        }
+        const targetTop = validTopRange > 0 ? Math.random() * validTopRange + minTop : minTop;
+        const targetLeft = validLeftRange > 0 ? Math.random() * validLeftRange + minLeft : minLeft;
+        const nextDelay = Math.random() * 10000;
 
         cursorContainer.style.top = targetTop + 'px';
         cursorContainer.style.left = targetLeft + 'px';
