@@ -102,7 +102,9 @@
 		li.id = n.slug;
 		const note = make('details', 'note');
 		const head = make('summary');
-		head.append(make('b', '', n.title || n.label || n.project || 'Untitled'), make('span', 'note-tag', 'Note'));
+		const name = make('span', 'note-name');
+		name.append(make('b', '', n.title || n.label || n.project || 'Untitled'), ' ', make('span', 'note-tag', 'Note'));
+		head.append(name);
 		const end = make('span', 'row-end');
 		const time = make('time', '', monthYear(n.date));
 		time.dateTime = n.date;

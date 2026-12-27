@@ -10,25 +10,27 @@
 	align-items: baseline;
 	cursor: pointer;
 	display: flex;
-	gap: 12px;
+	gap: 16px;
 	list-style: none;
 	padding: 12px 0;
 }
 .writing-index-page .row--note summary::-webkit-details-marker { display: none; }
 .writing-index-page .row--note summary:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .writing-index-page .row--note summary:focus-visible { border-radius: 8px; outline: 3px solid var(--site-text); outline-offset: 2px; }
-.writing-index-page .row--note summary b { text-wrap: balance; }
+.writing-index-page .row--note .note-name { text-wrap: balance; }
 .writing-index-page .row--note .row-end { margin-left: auto; }
 
 .note-tag {
 	background: var(--site-fill);
 	border-radius: 999px;
 	color: var(--site-soft);
-	flex: none;
+	display: inline-block;
 	font-size: 12px;
 	font-weight: 500;
 	line-height: 20px;
+	margin-left: 4px;
 	padding: 0 8px;
+	vertical-align: 1px;
 }
 
 .writing-index-page .row--note .note-body { display: grid; gap: 12px; padding: 0 0 20px; }
