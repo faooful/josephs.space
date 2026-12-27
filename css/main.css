@@ -369,10 +369,15 @@ section {
 	padding: 14px;
 }
 
+/* the one switch for the Online cursor, on the map and on the pages: html[data-online="false"] hides it, anything else shows it */
+html[data-online="false"] .online-cursor { display: none; }
+
 .cursor-container.animated {
 	transition: top 3s cubic-bezier(0.25, 0.46, 0.45, 0.94), left 3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 	will-change: top, left;
 }
+
+.site-cursor path { fill: #45A329; }
 
 .header-shape {
 	position: absolute;

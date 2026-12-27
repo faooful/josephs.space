@@ -1,5 +1,6 @@
 ---
 date: 2026-10-27
+title: Nothing drifts. 0 open
 project: drift
 label: Empty repo
 image: img/notes/2026-10-27-drift-empty-repo.webp

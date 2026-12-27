@@ -28,6 +28,7 @@
     </script>
     <script src="js/site.js" defer></script>
     <script src="js/helix.js" defer></script>
+    <script src="js/cursor.js" defer></script>
     <script src="js/notes.js" defer></script>
     <script src="js/metro.js" defer></script>
   </head>
@@ -40,7 +41,6 @@
         <a href="#projects" data-page-link="projects">Projects</a>
         <a href="#work" data-page-link="work">Work</a>
         <a href="writing/">Writing</a>
-        <a href="notes/">Notes</a>
       </nav>
       <div class="view-toggle" role="group" aria-label="View" hidden>
         <button type="button" data-set-view="site" aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Site</button>
@@ -49,7 +49,7 @@
     </div>
 
     <header class="metro-view" id="metro-view" tabindex="0" aria-label="Map of the site" aria-describedby="metro-keys">
-      <div class="cursor-container home-cursor" aria-hidden="true">
+      <div class="cursor-container home-cursor online-cursor" aria-hidden="true">
         <svg class="header-shape" viewBox="0 0 24 24" width="24" height="24">
           <path d="M18.464 16.929c.448.894-.55 1.819-1.409 1.304l-6.54-3.924a1 1 0 0 0-1.03 0l-6.54 3.924c-.858.515-1.857-.41-1.41-1.305l7.57-15.14a1 1 0 0 1 1.79 0z" fill="#45A329"/>
         </svg>
@@ -106,7 +106,7 @@
         </div>
       </div>
 
-      <!-- Home shows the cards; the Projects page adds the rows under them. -->
+      <!-- Home shows the first six cards; the Projects page shows them all. -->
       <section data-line="side" data-page="home projects" aria-labelledby="ml-side" id="projects">
         <h2 class="page-title" id="ml-side">Projects</h2>
         <ul class="covers">
@@ -140,18 +140,66 @@
               <a href="https://observatory-lac.vercel.app/" target="_blank" rel="noopener noreferrer" data-cta="Open project">The Observatory</a>
               <div class="cover-foot"><span class="ml-meta">Interactive OSRS globe with player-aware activity mapping.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
             </li>
-            <li class="row row--said" data-station="prmap" data-preview="img/previews/prmap" data-preview-alt="Designers PR Map globe with pull requests plotted by product area"><a href="img/product-screens/designers-pr-map.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Designers PR Map</a><span class="ml-meta">Shows designers shipping production PRs across their product areas.</span><span class="row-end" aria-hidden="true">Watch</span></li>
-            <li class="row row--said" data-station="cli" data-preview="img/previews/cli" data-preview-alt="CLI Playground terminal running a demo command"><a href="img/product-screens/cli-playground.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">CLI Playground</a><span class="ml-meta">Demo environment for testing CLI commands while designing.</span><span class="row-end" aria-hidden="true">Watch</span></li>
-            <li class="row row--said" data-station="workbench" data-preview="img/previews/workbench" data-preview-alt="Markdown Workbench editor with markdown source beside its rendered preview"><a href="https://faooful.github.io/html-workbench/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Markdown Workbench</a><span class="ml-meta">Local editor that renders markdown side by side.</span><span class="row-end" aria-hidden="true">View</span></li>
-            <li class="row row--said" data-station="signals" data-preview="img/previews/signals" data-preview-alt="Little Signals home screen tracking a baby's feeds and changes"><a href="https://little-signals.com/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Little Signals</a><span class="ml-meta">Shared baby tracking with lightweight analytics.</span><span class="row-end" aria-hidden="true">View</span></li>
-            <li class="row row--said" data-station="mocking" data-preview="img/previews/mocking" data-preview-alt="Mockingbird wireframe of a page layout with a data table"><a href="https://faooful.github.io/mockingbird/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Mockingbird</a><span class="ml-meta">Visual wireframing and journey mapping.</span><span class="row-end" aria-hidden="true">View</span></li>
-            <li class="row row--said" data-station="frost" data-preview="img/previews/frost" data-preview-alt="Frost dashboard summarising receipt totals with a spending chart"><a href="img/product-screens/frost.png" target="_blank" data-cta="View screenshot">Frost</a><span class="ml-meta">Local AI receipt and invoice analysis.</span><span class="row-end" aria-hidden="true">View</span></li>
-            <li class="row row--said" data-station="dota" data-preview="img/previews/dota" data-preview-alt="Dota Quest showing a random hero, Viper, with its item build"><a href="https://faooful.github.io/DotaQuest/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Dota Quest</a><span class="ml-meta">Randomised hero and items for a unique Dota 2 experience.</span><span class="row-end" aria-hidden="true">Play</span></li>
-            <li class="row row--said" data-station="notetab" data-preview="img/previews/notetab" data-preview-alt="NoteTab colour-coded cards for questions, quotes, insights and actions"><a href="https://faooful.github.io/NoteTab-website/" target="_blank" rel="noopener noreferrer" data-cta="Open project">NoteTab</a><span class="ml-meta">Color-coded note cards in Chrome.</span><span class="row-end" aria-hidden="true">View</span></li>
-            <li class="row row--said" data-station="reading" data-preview="img/previews/reading" data-preview-alt="Remote Book Club title card"><a href="https://faooful.github.io/book-club/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Reading</a><span class="ml-meta">Remote book club with friends.</span><span class="row-end" aria-hidden="true">View</span></li>
-            <li class="row row--said" data-station="ffind" data-preview="img/previews/ffind" data-preview-alt="Figma Find plugin listing similar designs next to a Figma file"><a href="img/product-screens/figma-find.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Find</a><span class="ml-meta">Find similar designs across Figma teams.</span><span class="row-end" aria-hidden="true">Watch</span></li>
-            <li class="row row--said" data-station="fsound" data-preview="img/previews/fsound" data-preview-alt="Figma Soundboard turning frames on a canvas into playable samples"><a href="img/product-screens/figma soundboard.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Soundboard</a><span class="ml-meta">Turns frame layout into playable samples.</span><span class="row-end" aria-hidden="true">Watch</span></li>
-            <li class="row row--said" data-station="druids" data-preview="img/previews/druids" data-preview-alt="What the Druids guessing game asking which component is shown"><a href="img/product-screens/what the druids.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">What the Druids</a><span class="ml-meta">A design-system guessing game.</span><span class="row-end" aria-hidden="true">Watch</span></li>
+            <li class="cover cover--more" style="--cover: #0d1a26; --cover-text: #ffffff" data-station="prmap" data-preview="img/previews/prmap" data-preview-alt="Designers PR Map globe with pull requests plotted by product area">
+              <video class="cover-pic" poster="img/covers/designers-pr-map.webp" src="img/covers/designers-pr-map.mp4" width="720" height="682" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="img/product-screens/designers-pr-map.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Designers PR Map</a>
+              <div class="cover-foot"><span class="ml-meta">Shows designers shipping production PRs across their product areas.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="2"/><path d="M6.8 6v4l3.4-2z" fill="currentColor" stroke="none"/></svg>Watch</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #1a1a1a; --cover-text: #ffffff" data-station="cli" data-preview="img/previews/cli" data-preview-alt="CLI Playground terminal running a demo command">
+              <video class="cover-pic" poster="img/covers/cli-playground.webp" src="img/covers/cli-playground.mp4" width="720" height="740" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="img/product-screens/cli-playground.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">CLI Playground</a>
+              <div class="cover-foot"><span class="ml-meta">Demo environment for testing CLI commands while designing.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="2"/><path d="M6.8 6v4l3.4-2z" fill="currentColor" stroke="none"/></svg>Watch</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #121212; --cover-text: #ffffff" data-station="workbench" data-preview="img/previews/workbench" data-preview-alt="Markdown Workbench editor with markdown source beside its rendered preview">
+              <video class="cover-pic" poster="img/covers/markdown-workbench.webp" src="img/covers/markdown-workbench.mp4" width="720" height="740" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="https://faooful.github.io/html-workbench/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Markdown Workbench</a>
+              <div class="cover-foot"><span class="ml-meta">Local editor that renders markdown side by side.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #dedbcb; --cover-text: #161616" data-station="signals" data-preview="img/previews/signals" data-preview-alt="Little Signals home screen tracking a baby's feeds and changes">
+              <video class="cover-pic" poster="img/covers/little-signals.webp" src="img/covers/little-signals.mp4" width="720" height="736" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="https://little-signals.com/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Little Signals</a>
+              <div class="cover-foot"><span class="ml-meta">Shared baby tracking with lightweight analytics.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #f7f7f7; --cover-text: #161616" data-station="mocking" data-preview="img/previews/mocking" data-preview-alt="Mockingbird wireframe of a page layout with a data table">
+              <video class="cover-pic" poster="img/covers/mockingbird.webp" src="img/covers/mockingbird.mp4" width="720" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="https://faooful.github.io/mockingbird/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Mockingbird</a>
+              <div class="cover-foot"><span class="ml-meta">Visual wireframing and journey mapping.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #161616; --cover-text: #ffffff" data-station="frost" data-preview="img/previews/frost" data-preview-alt="Frost dashboard summarising receipt totals with a spending chart">
+              <img class="cover-pic" src="img/covers/frost.webp" width="880" height="910" alt="" loading="lazy" decoding="async">
+              <a href="img/product-screens/frost.png" target="_blank" data-cta="View screenshot">Frost</a>
+              <div class="cover-foot"><span class="ml-meta">Local AI receipt and invoice analysis.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #ffffff; --cover-text: #161616" data-station="dota" data-preview="img/previews/dota" data-preview-alt="Dota Quest showing a random hero, Viper, with its item build">
+              <video class="cover-pic" poster="img/covers/dota-quest.webp" src="img/covers/dota-quest.mp4" width="720" height="740" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="https://faooful.github.io/DotaQuest/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Dota Quest</a>
+              <div class="cover-foot"><span class="ml-meta">Randomised hero and items for a unique Dota 2 experience.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg>Play</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #fcfafe; --cover-text: #161616" data-station="notetab" data-preview="img/previews/notetab" data-preview-alt="NoteTab colour-coded cards for questions, quotes, insights and actions">
+              <img class="cover-pic" src="img/covers/notetab.webp" width="870" height="900" alt="" loading="lazy" decoding="async">
+              <a href="https://faooful.github.io/NoteTab-website/" target="_blank" rel="noopener noreferrer" data-cta="Open project">NoteTab</a>
+              <div class="cover-foot"><span class="ml-meta">Color-coded note cards in Chrome.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #d6d1c5; --cover-text: #161616" data-station="reading" data-preview="img/previews/reading" data-preview-alt="Remote Book Club title card">
+              <video class="cover-pic" poster="img/covers/reading.webp" src="img/covers/reading.mp4" width="720" height="738" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="https://faooful.github.io/book-club/" target="_blank" rel="noopener noreferrer" data-cta="Open project">Reading</a>
+              <div class="cover-foot"><span class="ml-meta">Remote book club with friends.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 8S4 3.8 8 3.8 14.500 8 14.500 8 12 12.200 8 12.200 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="1.900"/></svg>View</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #ffffff; --cover-text: #161616" data-station="ffind" data-preview="img/previews/ffind" data-preview-alt="Figma Find plugin listing similar designs next to a Figma file">
+              <video class="cover-pic" poster="img/covers/figma-find.webp" src="img/covers/figma-find.mp4" width="720" height="740" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="img/product-screens/figma-find.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Find</a>
+              <div class="cover-foot"><span class="ml-meta">Find similar designs across Figma teams.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="2"/><path d="M6.8 6v4l3.4-2z" fill="currentColor" stroke="none"/></svg>Watch</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #f2f2f2; --cover-text: #161616" data-station="fsound" data-preview="img/previews/fsound" data-preview-alt="Figma Soundboard turning frames on a canvas into playable samples">
+              <video class="cover-pic" poster="img/covers/figma-soundboard.webp" src="img/covers/figma-soundboard.mp4" width="720" height="740" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="img/product-screens/figma soundboard.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">Figma Soundboard</a>
+              <div class="cover-foot"><span class="ml-meta">Turns frame layout into playable samples.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="2"/><path d="M6.8 6v4l3.4-2z" fill="currentColor" stroke="none"/></svg>Watch</span></div>
+            </li>
+            <li class="cover cover--more" style="--cover: #dffafa; --cover-text: #161616" data-station="druids" data-preview="img/previews/druids" data-preview-alt="What the Druids guessing game asking which component is shown">
+              <video class="cover-pic" poster="img/covers/what-the-druids.webp" src="img/covers/what-the-druids.mp4" width="720" height="738" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <a href="img/product-screens/what the druids.mp4" target="_blank" rel="noopener noreferrer" data-cta="Watch demo">What the Druids</a>
+              <div class="cover-foot"><span class="ml-meta">A design-system guessing game.</span><span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="2"/><path d="M6.8 6v4l3.4-2z" fill="currentColor" stroke="none"/></svg>Watch</span></div>
+            </li>
         </ul>
         <p class="row" data-page="home"><a href="#projects" data-page-link="projects">All projects</a><span class="row-end">18</span></p>
       </section>
@@ -167,13 +215,15 @@
             <li class="row row--said row--logo" data-station="slo" data-company="Google" data-preview="img/previews/slo" data-preview-alt="SLO Repository dashboard listing services with their error budgets" data-kicker="2019" data-label="SLO Repository"><img class="logo" src="img/logos/google.webp" width="32" height="32" alt=""><a href="projects/slo.html" data-cta="Read case study">Google SLO Repository</a><span class="ml-meta">An extensible system for monitoring services</span><span class="row-end">2019</span></li>
             <li class="row row--said row--logo" data-station="ubuntu" data-company="Ubuntu" data-preview="img/previews/ubuntu" data-preview-alt="Ubuntu JAAS canvas with connected application nodes" data-kicker="2017"><img class="logo" src="img/logos/ubuntu.webp" width="32" height="32" alt=""><a href="projects/jaas.html" data-cta="Read case study">Ubuntu</a><span class="ml-meta">Cloud orchestration from CLI to GUI</span><span class="row-end">2017</span></li>
             <li class="row row--said row--logo" data-station="cell" data-preview="img/previews/cell" data-preview-alt="Cell rendering 3D terrain and globe data in the browser" data-kicker="2016"><img class="logo logo--fill" src="img/logos/cell.webp" width="32" height="32" alt=""><a href="projects/cell.html" data-cta="Read case study">Cell</a><span class="ml-meta">Programmatic 3D data in the browser</span><span class="row-end">2016</span></li>
-            <li class="row row--said row--logo" data-station="all-cases" data-kicker="Password protected" data-label="All case studies"><a href="projects/projects.html" data-cta="Open the index">All case studies</a><span class="ml-meta">The full case study index, behind a password</span><span class="row-end">Password</span></li>
         </ul>
       </section>
 
       <section data-line="write" data-page="home" aria-labelledby="ml-write">
         <h2 class="section-title" id="ml-write">Writing</h2>
         <ul class="rows">
+            <li class="row" data-station="recap" data-kicker="Dec 26, 2026 · 5 min read"><a href="writing/2026-recap.html" data-cta="Read the post"><b>2026 was one idea about ten times, and some games</b></a><span class="row-end">Dec 2026</span></li>
+            <li class="row" data-station="seedsgrow" data-kicker="Dec 26, 2026 · 5 min read"><a href="writing/growing-seeds-of-invention.html" data-cta="Read the post"><b>From 62 inventions to more than 7,000</b></a><span class="row-end">Dec 2026</span></li>
+            <li class="row" data-station="udderly" data-kicker="Dec 26, 2026 · 5 min read"><a href="writing/a-small-cow.html" data-cta="Read the post"><b>A small cow, a long way down</b></a><span class="row-end">Dec 2026</span></li>
             <li class="row" data-station="slowwindow" data-kicker="Dec 24, 2026 · 3 min read"><a href="writing/building-slow-window.html" data-cta="Read the post"><b>A train ride that asks nothing of you</b></a><span class="row-end">Dec 2026</span></li>
             <li class="row" data-station="seeds" data-kicker="Dec 24, 2026 · 3 min read"><a href="writing/building-seeds-of-invention.html" data-cta="Read the post"><b>A family tree for the things we made</b></a><span class="row-end">Dec 2026</span></li>
             <li class="row" data-station="checkdeck" data-kicker="Dec 11, 2026 · 3 min read"><a href="writing/building-checkdeck.html" data-cta="Read the post"><b>Chess where a card decides your turn</b></a><span class="row-end">Dec 2026</span></li>
@@ -186,7 +236,7 @@
         </ul>
       </section>
 
-      <!-- Filled from the notes feed for the map; the page itself is /notes. -->
+      <!-- Filled from the notes feed for the map; on the site, notes sit in /writing with the posts. -->
       <section data-line="notes" aria-labelledby="ml-notes" hidden>
         <h2 id="ml-notes">Notes</h2>
         <ul>

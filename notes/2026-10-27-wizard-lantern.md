@@ -1,5 +1,6 @@
 ---
 date: 2026-10-27
+title: The wizard carries a lantern now
 project: farm
 label: Wizard lantern
 image: img/notes/2026-10-27-wizard-lantern.webp

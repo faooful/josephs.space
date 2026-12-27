@@ -23,7 +23,7 @@
 	// ---------- geometry (world units, octilinear only) ----------
 	// route: the solid part trains run on. stubs: dashed "coming soon" segments.
 	const LINES = {
-		case: { route: [[590, 450], [420, 450], [330, 540], [330, 640], [400, 710], [620, 710]], stubs: [[[708, 450], [590, 450]]], trains: 3 },
+		case: { route: [[590, 450], [420, 450], [330, 540], [330, 640], [400, 710], [530, 710]], stubs: [[[708, 450], [590, 450]]], trains: 3 },
 		side: { route: [[720, 450], [720, 200], [790, 130], [1230, 130], [1280, 180], [1280, 730]], stubs: [[[1280, 730], [1280, 800]]], trains: 3 },
 		write: { route: [[732, 450], [732, 210], [900, 210], [900, 36]], stubs: [], trains: 2 },
 		// Notes with no notes yet: a short dashed stub off the hub, no route, no trains (see the notes feed below)
@@ -37,7 +37,7 @@
 	const PLACES = {
 		datadog: [630, 450, 0, -26, 'middle'], p44: [530, 450, 0, -26, 'middle'], spotify: [440, 450, 0, -26, 'middle'],
 		hologram: [375, 495, -22, 0, 'end'], google: [330, 575, -22, 0, 'end'], slo: [330, 630, -22, 0, 'end'],
-		ubuntu: [450, 710, 0, 28, 'middle'], cell: [530, 710, 0, 28, 'middle'], 'all-cases': [620, 710, 0, 28, 'middle'],
+		ubuntu: [450, 710, 0, 28, 'middle'], cell: [530, 710, 0, 28, 'middle'],
 		slowwindow: [726, 402, -26, 0, 'end'], seeds: [726, 354, -26, 0, 'end'], checkdeck: [726, 306, -26, 0, 'end'], keep: [726, 258, -26, 0, 'end'], drift: [726, 210, -26, 0, 'end'],
 		postcards: [820, 210, 0, 28, 'middle'],
 		prmap: [755, 165, -22, 0, 'end'], cli: [830, 130, 0, 28, 'middle'],
@@ -97,8 +97,8 @@
 	const newest = notes.slice(0, NOTE_STOPS);
 	if (newest.length && noteList) {
 		noteList.replaceChildren(...newest.map((n) => noteLi('note-' + n.slug, [n.when, n.project].filter(Boolean).join(' \u00b7 '),
-			shortLabel(n.label || n.title || n.project || n.whenShort), 'notes/#' + n.slug, 'Open on the notes page', n.title || n.text, n.title ? n.text : '', n.image, n.alt, n.slug)),
-		noteLi('all-notes', '', 'All notes', 'notes/', 'Read all notes', 'All notes', 'Every note, newest first.', '', ''));
+			shortLabel(n.label || n.title || n.project || n.whenShort), 'writing/#' + n.slug, 'Read it in Writing', n.title || n.text, n.title ? n.text : '', n.image, n.alt, n.slug)),
+		noteLi('all-notes', '', 'All notes', 'writing/', 'Read all writing', 'All notes', 'Every note and post, newest first.', '', ''));
 		const stops = NOTE_SLOTS.slice(0, newest.length + 1);
 		stops.forEach((slot, i) => {
 			PLACES[i < newest.length ? 'note-' + newest[i].slug : 'all-notes'] = slot;
@@ -856,7 +856,7 @@
 	const articles = new Map();
 	function articleFor(entry) {
 		const href = entry.link ? entry.link.getAttribute('href') : '';
-		const kind = /^projects\/(?!projects\.html)[\w-]+\.html$/.test(href) ? 'case' : /^writing\/[\w-]+\.html$/.test(href) ? 'post' : '';
+		const kind = /^projects\/[\w-]+\.html$/.test(href) ? 'case' : /^writing\/[\w-]+\.html$/.test(href) ? 'post' : '';
 		if (!kind || !window.fetch) {
 			return null;
 		}
@@ -968,7 +968,7 @@
 		const k = stops.findIndex((item) => item.st.entries.includes(entry));
 		const rest = stops.slice(k + 1).concat(stops.slice(0, Math.max(k, 0))).filter((item) => {
 			const en = item.st.entries.find((x) => x.line === 'case');
-			return en && !en.soon && en.link && /^projects\/(?!projects\.html)/.test(en.link.getAttribute('href'));
+			return en && !en.soon && en.link && /^projects\//.test(en.link.getAttribute('href'));
 		});
 		const nav = make('nav', 'mp-onward');
 		nav.setAttribute('aria-label', 'More case studies');
@@ -1046,7 +1046,7 @@
 			kicker.append(make('span', 'coming-soon-badge', 'Coming soon'));
 		}
 		const note = entry.note ? notesBySlug.get(entry.note) : null;
-		// a note without a title would repeat its text as one: it takes its station's name instead
+		// a note without a title takes its station's name
 		const title = make(first ? 'h1' : 'h2', 'mp-title', note && !note.title ? note.label || note.project || 'Note' : entry.title);
 		if (first) {
 			title.id = 'mp-title';
@@ -1059,7 +1059,7 @@
 		if (entry.meta && !note && !(ready && entry.line === 'case')) {
 			sec.append(make('p', 'mp-meta', entry.meta));
 		}
-		// a button only where the thing itself lives elsewhere: a site, a demo, the password-protected index
+		// a button only where the thing itself lives elsewhere: a site or a demo
 		if (entry.link && !ready && !note && !index) {
 			const a = entry.link.cloneNode(false);
 			a.removeAttribute('data-cta');

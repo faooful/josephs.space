@@ -1,5 +1,6 @@
 ---
 date: 2026-11-02
+title: drift's library now has a Pages section
 project: drift
 label: drift Pages
 image: img/notes/2026-11-02-drift-pages.webp
