@@ -1,74 +1,73 @@
-/* /notes: the writing index's type and rhythm (project-style.css), as one column of short notes. */
-.notes-feed {
-	display: grid;
-	gap: 24px;
+/* /writing: short notes sit among the posts (js/notes.js). A note's row looks like a post's, with a small "Note"
+   label, and opens in place to its sentence or two over a modest picture or clip.
+   Loaded before site.css, so each rule here names the page. */
+
+.writing-index-page .rows .row b { font-weight: 600; }
+
+.writing-index-page .rows .row--note { display: block; padding: 0; }
+
+.writing-index-page .row--note summary {
+	align-items: baseline;
+	cursor: pointer;
+	display: flex;
+	gap: 16px;
 	list-style: none;
-	margin: 0;
-	max-width: 720px;
-	padding: 0;
+	padding: 12px 0;
+}
+.writing-index-page .row--note summary::-webkit-details-marker { display: none; }
+.writing-index-page .row--note summary:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.writing-index-page .row--note summary:focus-visible { border-radius: 8px; outline: 3px solid var(--site-text); outline-offset: 2px; }
+.writing-index-page .row--note .note-name { text-wrap: balance; }
+.writing-index-page .row--note .row-end { margin-left: auto; }
+
+.note-tag {
+	background: var(--site-fill);
+	border-radius: 999px;
+	color: var(--site-soft);
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 20px;
+	margin-left: 4px;
+	padding: 0 8px;
+	vertical-align: 1px;
 }
 
-.notes-item {
-	display: grid;
-	gap: 8px;
-	position: relative;
-}
+.writing-index-page .row--note .note-body { display: grid; gap: 12px; padding: 0 0 20px; }
 
-.notes-item + .notes-item {
-	padding-top: 24px;
-}
+.writing-index-page .row--note .note-text { max-width: 60ch; }
 
-.notes-item + .notes-item::before {
-	background: var(--project-border);
-	content: "";
-	height: 1px;
-	left: 0;
-	position: absolute;
-	right: 0;
-	top: 0;
-}
-
-.notes-item:target .writing-list-date {
-	color: var(--project-secondary);
-}
-
-.notes-text {
-	max-width: 62ch;
-}
-
-.notes-page .notes-text p,
-.notes-page .notes-empty {
+.writing-index-page main .row--note .note-text p {
+	color: var(--site-text);
+	font-size: 16px !important;
+	line-height: 1.55 !important;
 	margin: 0 !important;
-	max-width: none;
 	padding: 0 !important;
 }
 
-.notes-page .notes-text p + p {
-	margin-top: 8px !important;
-}
+.writing-index-page main .row--note .note-text p + p { margin-top: 8px !important; }
 
-.notes-text a {
-	color: var(--project-primary);
+/* a note's own links are only its words: not the row-wide links of a post's row */
+.writing-index-page .row--note .note-text a {
+	color: inherit;
+	font-weight: 400;
 	text-decoration: underline;
-	text-decoration-color: var(--project-border);
+	text-decoration-color: var(--site-soft);
 	text-underline-offset: 3px;
 }
+.writing-index-page .row--note .note-text a::after { content: none; }
+.writing-index-page .row--note .note-text a span { display: inline; }
+.writing-index-page .row--note .note-text a:hover { text-decoration-color: var(--site-text); }
+.writing-index-page .row--note .note-text a:focus-visible { border-radius: 4px; outline: 3px solid var(--site-text); outline-offset: 2px; }
 
-.notes-text a:hover {
-	text-decoration-color: var(--project-primary);
-}
-
-.notes-img {
-	border: 1px solid var(--project-border);
-	border-radius: 8px;
+.writing-index-page .row--note .note-pic {
+	aspect-ratio: auto;
+	background: var(--site-fill);
+	border: 1px solid var(--site-line);
+	border-radius: 10px;
 	box-sizing: border-box;
 	display: block;
 	height: auto;
-	margin-top: 4px;
 	max-width: 100%;
-	width: 480px;
-}
-
-.notes-page .notes-empty {
-	color: var(--project-secondary) !important;
+	width: 560px;
 }

@@ -1,5 +1,6 @@
 ---
 date: 2026-11-01
+title: Where my farm game got to
 project: farm
 label: Lantern 3D
 image: img/notes/2026-11-01-farm-paused.webp

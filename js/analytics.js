@@ -1,7 +1,7 @@
 /* Visitor counts, kept by GoatCounter (no cookies, no personal data). Joe's dashboard: https://josephs-space.goatcounter.com
    Counts each page load, the pages within index.html (Home, Projects, Work and the map), each case study or station
-   opened over them (metro.js calls siteStats.view), and clicks that leave the site: outside links, email, the CV and
-   demo files.
+   opened over them (metro.js calls siteStats.view), each note opened on the Writing page, and
+   clicks that leave the site: outside links, email, the CV and demo files.
    To leave your own visits out, open https://josephs.space/#toggle-goatcounter once in each browser you use. */
 (function () {
 	const CODE = 'josephs-space'; // the name chosen when signing up at goatcounter.com
@@ -45,6 +45,16 @@
 	}
 	// an observer hears one change when the view and the page move together, so nothing passed through is counted
 	new MutationObserver(countPage).observe(document.documentElement, { attributeFilter: ['data-view', 'data-page'] });
+
+	// a note opens in place on the Writing page (js/notes.js): it counts at its own address, once a visit to the page
+	const notesRead = new Set();
+	document.addEventListener('toggle', (e) => {
+		const row = e.target.open && e.target.matches('details.note') && e.target.closest('li');
+		if (row && !notesRead.has(row.id)) {
+			notesRead.add(row.id);
+			send({ path: location.pathname + '#' + row.id, title: 'Note: ' + row.querySelector('.note-name b').textContent });
+		}
+	}, true); // toggle does not bubble
 
 	function eventFor(a) {
 		const url = new URL(a.href, location.href);

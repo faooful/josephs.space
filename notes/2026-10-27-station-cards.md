@@ -1,5 +1,6 @@
 ---
 date: 2026-10-27
+title: Every station grows into its own card
 project: josephs.space
 label: Station cards
 image: img/notes/2026-10-27-station-cards.webp

@@ -85,7 +85,7 @@ html[data-page="work"] .metro-list section[data-page~="work"] { margin-top: 0; }
 .home-page .page-head h1,
 .home-page .page-title { color: var(--site-text); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
 .home-page .page-title { margin-bottom: 24px; }
-html[data-page="home"] .covers .row--said { display: none; } /* Home stops at the cards and links to the rest */
+html[data-page="home"] .cover--more { display: none; } /* Home stops at six cards and links to the rest */
 html[data-page="home"] .rows .ml-meta { display: none; }
 .home-page .page-head p { color: var(--site-soft); font-size: 17px; font-weight: 400; line-height: 1.5; margin-top: 4px; max-width: 48ch; text-wrap: pretty; }
 .home-page h2.page-title { font: 600 20px/1.4 'Inter', sans-serif !important; margin: 0 0 24px !important; }
@@ -114,6 +114,7 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .row a,
 .row .ml-title { color: inherit; font-weight: 500; text-decoration: none; }
 .row b { font-weight: 500; }
+.rows a { text-wrap: balance; }
 .row a span { display: none; } /* a post's row shows its short title; the map uses the whole one */
 .row a::after,
 .cover a::after { content: ''; inset: 0; position: absolute; } /* the link covers its row or card */
@@ -132,8 +133,6 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 
 /* project cards: the picture fills the card and fades into its colour (set in index.html) behind the words */
 .covers { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.covers .row { grid-column: 1 / -1; margin-top: -16px; }
-.covers .cover + .row { margin-top: 16px; }
 .covers + .row { margin-top: 8px; }
 .cover {
 	--cover: var(--site-fill);
@@ -147,7 +146,7 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 	position: relative;
 }
 .cover-pic { display: block; height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
-.cover::before { background: linear-gradient(var(--cover) 0, transparent 128px, transparent calc(100% - 256px), var(--cover) calc(100% - 112px)); content: ''; inset: 0; opacity: 0.88; pointer-events: none; position: absolute; z-index: 1; }
+.cover::before { background: linear-gradient(var(--cover) 0, transparent 128px, transparent calc(100% - 256px), var(--cover) calc(100% - 112px)); border-radius: inherit; box-shadow: inset 0 0 0 1px var(--site-line); content: ''; inset: 0; opacity: 0.88; pointer-events: none; position: absolute; z-index: 1; }
 .cover--top .cover-pic { object-position: 50% 0; }
 .cover--low .cover-pic { height: calc(100% - 96px); inset: 16px 0 auto; object-position: 50% 100%; }
 .cover--fit .cover-pic { object-fit: contain; }
@@ -169,6 +168,24 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 	padding: 0 16px 0 12px;
 }
 
+/* the Online cursor (js/cursor.js): part of the page, above it, never in the way of a click */
+body:has(> .site-cursor) { position: relative; }
+.site-cursor {
+	align-items: center;
+	display: flex;
+	left: 0;
+	opacity: 0;
+	padding: 12px 0 0 12px;
+	pointer-events: none;
+	position: absolute;
+	top: 0;
+	transition: opacity 300ms ease-out;
+	z-index: 3;
+}
+.site-cursor.is-placed { opacity: 1; }
+.site-cursor.is-drifting { transition: opacity 300ms ease-out, transform 3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+html[data-view="map"] .site-cursor { display: none; }
+
 .home-page .metro-list .home-footer { border-top: 1px solid var(--site-line); display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 80px; padding-top: 12px; }
 .metro-list .home-footer a { align-items: center; color: var(--site-soft); display: flex; font-size: 15px; font-weight: 400; min-height: 44px; }
 .metro-list .home-footer a:hover { color: var(--site-text); }
@@ -187,8 +204,6 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 	html[data-view="map"] .site-bar { background: color-mix(in srgb, var(--site-bg) 92%, transparent); }
 	.metro-page .metro-list { padding-top: 32px; }
 	.covers { gap: 12px; grid-template-columns: minmax(0, 1fr); }
-	.covers .row { margin-top: -12px; }
-	.covers .cover + .row { margin-top: 12px; }
 	/* on Home the cards sit two by two, name and button only, so the work under them is close */
 	html[data-page="home"] .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	html[data-page="home"] .cover { height: 208px; }
@@ -229,8 +244,7 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .writing-page main p,
 .writing-page main li { font-size: 17px !important; font-weight: 400 !important; line-height: 1.65 !important; text-wrap: pretty; }
 .writing-page main .figure-note { font-size: 14px !important; }
-.writing-page .writing-copy a,
-.writing-page .notes-text a { text-decoration-color: var(--project-secondary); }
+.writing-page .writing-copy a { text-decoration-color: var(--project-secondary); }
 .writing-page .writing-figure { background: transparent; border: 0; border-radius: 0; display: flex; flex-direction: column; }
 .writing-page .writing-figure > img,
 .writing-page .writing-figure > video { border-radius: 12px; }
@@ -242,7 +256,6 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .writing-page .inline-fix span,
 .writing-page .inline-comment pre { background: var(--project-row-hover); }
 .writing-page .inline-comment pre code { background: transparent; }
-.writing-page .notes-feed { max-width: none; }
 .writing-page .writing-list-date { font-size: 14px; font-weight: 400; }
 .writing-index-page .container { padding-bottom: 80px !important; }
 .writing-index-page .writing-hero h1 { font-size: 20px !important; letter-spacing: -0.01em; line-height: 1.4 !important; }
