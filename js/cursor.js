@@ -1,7 +1,7 @@
 // The Online cursor on the Site pages: Home, Projects, Work, case studies and Writing. It is part of the page, so it
 // scrolls with it. It drifts to a clear spot in view, rests, and drifts on; it never rests on words, and clicks go
-// through it. The map moves its own (js/metro.js). Both have the class .online-cursor, and html[data-online="false"]
-// hides both (css/main.css): that attribute is the one switch for showing them.
+// through it. The map moves its own (js/metro.js). Both have the class .online-cursor, and both show only
+// with html[data-online="true"] (css/main.css), which js/online.js sets while Joe is at their Mac.
 (function () {
 	'use strict';
 
@@ -79,8 +79,8 @@
 	}
 
 	function step() {
-		if (onMap() || document.hidden) {
-			return; // 'viewchange' and 'visibilitychange' start it again
+		if (onMap() || document.hidden || root.dataset.online !== 'true') {
+			return; // 'viewchange', 'visibilitychange' and 'onlinechange' start it again
 		}
 		const next = findSpot();
 		if (!next) {
@@ -133,6 +133,7 @@
 	});
 	document.addEventListener('viewchange', restart);
 	document.addEventListener('pagechange', restart);
+	document.addEventListener('onlinechange', restart);
 	document.addEventListener('visibilitychange', () => later(1000));
 	document.addEventListener('toggle', check, true); // a note
 	document.addEventListener('load', check, true); // a picture
