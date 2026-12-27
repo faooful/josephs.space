@@ -62,7 +62,7 @@
 	window.siteNotes = { ready, root };
 
 	// ---------- /writing: notes among the posts ----------
-	// The posts are rows in writing/index.html; each note joins them as a row of its own, shown whole.
+	// The posts are rows in writing/index.html; each note joins them as a row of the same kind, which opens in place.
 	// Newest first. On a shared day a post goes above a note, posts keep their order in the page,
 	// and notes go by file name, newest name first. A post missing from #post-dates keeps its place
 	// under the post above it.
@@ -96,13 +96,22 @@
 		return MONTHS[m - 1] + ' ' + y;
 	}
 
+	// a row like a post's: its title, a small "Note" label and its month. It opens in place.
 	function noteRow(n) {
 		const li = make('li', 'row row--note');
 		li.id = n.slug;
+		const note = make('details', 'note');
+		const head = make('summary');
+		const name = make('span', 'note-name');
+		name.append(make('b', '', n.title || n.label || n.project || 'Untitled'), ' ', make('span', 'note-tag', 'Note'));
+		head.append(name);
+		const end = make('span', 'row-end');
+		const time = make('time', '', monthYear(n.date));
+		time.dateTime = n.date;
+		time.title = n.when;
+		end.append(time);
+		head.append(end);
 		const body = make('div', 'note-body');
-		if (n.title) {
-			body.append(make('p', 'note-title', n.title));
-		}
 		const text = make('div', 'note-text');
 		text.innerHTML = n.html; // the note's own Markdown, rendered by the site build from a file in this repo
 		body.append(text);
@@ -116,7 +125,7 @@
 			video.muted = true;
 			video.loop = true;
 			video.playsInline = true;
-			video.preload = 'metadata';
+			video.preload = 'none';
 			video.setAttribute('aria-label', n.alt);
 			body.append(video);
 		} else if (n.image) {
@@ -127,13 +136,8 @@
 			img.decoding = 'async';
 			body.append(img);
 		}
-		li.append(body);
-		const end = make('span', 'row-end');
-		const time = make('time', '', monthYear(n.date));
-		time.dateTime = n.date;
-		time.title = n.when;
-		end.append(time);
-		li.append(end);
+		note.append(head, body);
+		li.append(note);
 		return li;
 	}
 
@@ -180,13 +184,15 @@
 			reduceQuery.addEventListener('change', () => clips.forEach((v) => play(v, seen.has(v))));
 		}
 
-		// a link to one note (/writing/#slug, or the old /notes/#slug): go to it once the pictures above it have their size
-		const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-		if (target && list.contains(target)) {
-			const pics = [...list.querySelectorAll('img.note-pic')].filter((img) => target.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING);
-			pics.forEach((img) => { img.loading = 'eager'; });
-			const sized = Promise.all(pics.map((img) => (img.complete ? null : new Promise((done) => { img.onload = img.onerror = done; }))));
-			Promise.race([sized, new Promise((done) => setTimeout(done, 3000))]).then(() => target.scrollIntoView());
+		// a link to one note (/writing/#slug, or the old /notes/#slug) opens it and goes to it
+		function openLinked() {
+			const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+			if (target && list.contains(target)) {
+				target.querySelector('details').open = true;
+				target.scrollIntoView();
+			}
 		}
+		openLinked();
+		window.addEventListener('hashchange', openLinked);
 	});
 })();

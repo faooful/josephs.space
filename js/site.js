@@ -66,6 +66,7 @@
 		}
 		root.dataset.page = page;
 		document.title = TITLES[page];
+		document.dispatchEvent(new CustomEvent('pagechange'));
 	}
 
 	pageLinks.forEach((a) => a.addEventListener('click', (e) => {

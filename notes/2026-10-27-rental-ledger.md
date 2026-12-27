@@ -1,5 +1,6 @@
 ---
 date: 2026-10-27
+title: My little rental app has gone a bit ledger
 project: property-management
 label: Rental ledger
 image: img/notes/2026-10-27-rental-ledger.webp
