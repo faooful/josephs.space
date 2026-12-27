@@ -1,5 +1,6 @@
 ---
 date: 2026-12-26
+title: Someone else has played Udderly Deep Dungeons
 project: Udderly Deep Dungeons
 label: Play test
 image: img/notes/2026-12-26-first-play-test.webp
