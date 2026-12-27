@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>2026, one idea about ten times, and some games - Joseph Korol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" href="../img/favicon-32x32.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/project-style.css?v=redesign">
+    <link rel="stylesheet" href="../css/site.css">
+    <script src="../js/cursor.js" defer></script>
+    <style>
+      .writing-page .year-bars { align-items: end; display: grid; gap: 4px; grid-template-columns: repeat(12, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+      .writing-page .year-bars li { align-items: center; display: flex; flex-direction: column; font-size: 12px !important; gap: 4px; line-height: 1.4 !important; }
+      .writing-page .year-bars .bar { background: var(--project-primary); border-radius: 4px 4px 0 0; min-height: 1px; width: 100%; }
+      .writing-page .year-bars .n, .writing-page .year-bars .m { color: var(--project-secondary); }
+      .writing-page .said { display: grid; gap: 8px; list-style: none; margin: 0 0 14px; padding: 0 0 0 16px; border-left: 2px solid var(--project-border); }
+    </style>
+  </head>
+  <body class="writing-page">
+    <div class="site-bar">
+      <a class="site-hat" href="../" aria-label="Joseph Korol, home"><img src="../img/hat.png" width="28" height="28" alt=""></a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="../#projects">Projects</a>
+        <a href="../#work">Work</a>
+        <a href="./" aria-current="page">Writing</a>
+      </nav>
+      <nav class="view-toggle" aria-label="View">
+        <a href="../#site" aria-current="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Site</a>
+        <a href="../#map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 13V6a3 3 0 0 1 3-3h1M13 3v7a3 3 0 0 1-3 3H9"/><circle cx="13" cy="3" r="1"/><circle cx="3" cy="13" r="1"/></svg>Map</a>
+      </nav>
+    </div>
+
+    <div class="container">
+      <header class="writing-hero">
+        <p class="writing-kicker">Dec 26, 2026 · 5 min read</p>
+        <h1>2026 was one idea about ten times, and some games.</h1>
+      </header>
+
+      <main>
+        <section>
+          <div class="section-col1">
+            <h2>Shape</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Thirty-two repos had work in them this year, and twenty-seven of those are new. January had one commit. March and August had none. More than four fifths of it happened after the start of October.</p>
+            <p>So it was not a very steady year. But laid out in a row, the projects keep coming back to the same few things.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>Commits by month, up to 26 December</figcaption>
+              <ol class="year-bars" aria-label="Commits by month in 2026"><li><span class="n">1</span><span class="bar" style="height: 0.3px"></span><span class="m" aria-label="January">J</span></li><li><span class="n">20</span><span class="bar" style="height: 5.5px"></span><span class="m" aria-label="February">F</span></li><li><span class="n">0</span><span class="bar" style="height: 0.0px"></span><span class="m" aria-label="March">M</span></li><li><span class="n">31</span><span class="bar" style="height: 8.6px"></span><span class="m" aria-label="April">A</span></li><li><span class="n">26</span><span class="bar" style="height: 7.2px"></span><span class="m" aria-label="May">M</span></li><li><span class="n">43</span><span class="bar" style="height: 11.9px"></span><span class="m" aria-label="June">J</span></li><li><span class="n">16</span><span class="bar" style="height: 4.4px"></span><span class="m" aria-label="July">J</span></li><li><span class="n">0</span><span class="bar" style="height: 0.0px"></span><span class="m" aria-label="August">A</span></li><li><span class="n">57</span><span class="bar" style="height: 15.8px"></span><span class="m" aria-label="September">S</span></li><li><span class="n">424</span><span class="bar" style="height: 117.2px"></span><span class="m" aria-label="October">O</span></li><li><span class="n">197</span><span class="bar" style="height: 54.4px"></span><span class="m" aria-label="November">N</span></li><li><span class="n">579</span><span class="bar" style="height: 160.0px"></span><span class="m" aria-label="December">D</span></li></ol>
+            </figure>
+            <p class="figure-note">Two months off, and then all of it at once.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Keeping</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>When an agent does a piece of work, where does it go? I apparently can’t leave that question alone.</p>
+            <p>In February I started Etch, which was called Chronicle by the end of the day. It recorded every change in my projects and tried to work out which ones were mine.</p>
+            <p>In April it was a viewer for the plans agents write, which has since been two other things and is now <a href="https://faooful.github.io/html-workbench/" target="_blank" rel="noopener noreferrer">Markdown Workbench</a>. In May it was Checkpoint, a diary of coding sessions. In July it was a homepage for whatever was running on my laptop. In September it was Outbox, where finished work arrived like post. In October it was a canvas with a terminal beside it. In November it was <a href="https://faooful.github.io/arborist/" target="_blank" rel="noopener noreferrer">arborist</a>, which draws my git worktrees as leaves so I can clear away the finished ones.</p>
+            <p><a href="building-postcards.html">Postcards</a> was the odd one out. There the agents leave a small made-up story behind, and nothing asks me to read it.</p>
+            <p>None of these is really the same app. They do all start in the same place though: work getting lost in a chat, and me wanting a copy of it that is mine.</p>
+            <p>I’m still at it. The current attempt isn’t ready to show yet.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>Postcards, waiting</figcaption>
+              <img src="../img/writing/postcards/DesktopDeck-build.webp" alt="The Postcards deck: pastel illustrated cards fanned along a gentle arc, with the centre card’s title underneath." style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p class="figure-note">The only one of them with no work in it at all.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Places</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The other thing I kept making was places to go.</p>
+            <p><a href="building-the-observatory.html">The Observatory</a> started because I wanted a map of Gielinor that felt less like opening a wiki page and more like looking at a place. That turned out to describe quite a lot of what came after it.</p>
+            <p><a href="building-slow-window.html">Slow Window</a> is a seat on a train, drawn from real maps. <a href="building-thornfield-keep.html">Thornfield Keep</a> is a hill with something always coming up the road. <a href="building-checkdeck.html">Checkdeck</a> is chess, but it is also a forest clearing that changes with the seasons. My <a href="./#2026-11-01-farm-paused">farm game</a> got as far as a camp, a wizard and a lantern, and you have to be home before the light runs out.</p>
+            <p>In September there was Waypost, where you run the shop at the mouth of a dungeon and never go in. In December I went in. <a href="a-small-cow.html">Udderly Deep Dungeons</a> is a small cow in a large hat, a long way down, and it is still being tested.</p>
+            <p>A lot of these are happy to be left alone. Slow Window carries on by itself when it reaches the end of the line. Postcards just waits.</p>
+            <p><a href="building-seeds-of-invention.html">Seeds of Invention</a> has more of a worry behind it. With everything that is going on, I fear we will forget how all these things came to pass in the first place. So it puts them on one tree, <a href="growing-seeds-of-invention.html">each joined to what it led to</a>.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>Slow Window, on the way through Scotland and Norway</figcaption>
+              <video src="../img/writing/slow-window/journey.mp4" poster="../img/writing/slow-window/glenfinnan.webp" autoplay muted loop playsinline aria-label="Views from Slow Window: Glenfinnan, the Bergen Line, a Norwegian fjord and the boat through Lofoten." style="display: block; width: 100%; height: auto;"></video>
+            </figure>
+            <p class="figure-note">No footage in it. All of that is drawn as you look.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Taste</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>In June I wrote about <a href="scaling-designer-taste.html">scaling designer taste</a>. The idea was to write my judgement down once, in a form agents could carry forward, rather than repeat it in every review.</p>
+            <p>In October <a href="building-drift.html">Drift</a> came at it from the other side, and went looking for the rules in code that had already been merged.</p>
+            <p>Then there is what I actually typed in December:</p>
+            <ul class="said"><li>“it looks flat”</li><li>“I hate that art style”</li><li>“It’s too colourful.”</li><li>“Don’t go too cutie, it still needs to be functional”</li></ul>
+            <p>None of that would make a very good design system. But it is how Checkdeck, Seeds of Invention and this site got to look the way they do.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col2">
+            <figure class="writing-figure">
+              <figcaption>Thornfield Keep, after all the colour came out</figcaption>
+              <img src="../img/writing/thornfield/battle.webp" alt="Thornfield Keep mid-battle, printed in brown ink on cream paper, with raiders marching along the road." style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p class="figure-note">The full-colour version worked. I saw a short video of a board game and wanted it to look like that instead.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Cuts</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>A recap mostly shows what stayed. A lot of it didn’t.</p>
+            <p>Postcards had an airmail redesign that went in at 9:09 one morning and came out at 9:15. Checkdeck got through three names and lost all four of its suits in a day.</p>
+            <p>The farm was a terminal game, then a browser game, then a tiny planet, then an expedition. On Halloween it had two more games built inside it, and both were gone by six in the evening.</p>
+            <p>This site was very nearly a farm too. I asked for that one, had a look, and decided I would rather refine what I had.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Bots</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The way I work changed too.</p>
+            <p>In June I wrote that the first prompt is usually too small, and that the real work starts appearing in the gaps. By the time I got to Thornfield Keep there was a team of bots to put in the gaps: one session planning, a ticket for each piece of work, and a worker for each ticket. Only a person ever merged into main.</p>
+            <p>Then on Christmas Eve I described a game in one message, wrote “I trust you. Keep this moving”, and got on a six-hour flight. There was something to play within the hour, and a list of complaints not long after.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Where it landed</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The year came out as one question I’m still asking, a handful of small places, and a long list of things that aren’t there any more.</p>
+            <p>This site went much the same way. It was a page in June and a metro map in October, and now it is whichever one you pick.</p>
+            <p>Most of what survived is on the <a href="../#projects">projects page</a>. I’d start with the window seat, and leave it running.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="more-writing" aria-labelledby="more-writing">
+      <h2 class="section-title" id="more-writing">More writing</h2>
+      <ul class="rows">
+        <li class="row"><a href="growing-seeds-of-invention.html"><b>From 62 inventions to more than 7,000</b></a><span class="row-end">Dec 2026</span></li>
+        <li class="row"><a href="a-small-cow.html"><b>A small cow, a long way down</b></a><span class="row-end">Dec 2026</span></li>
+        <li class="row"><a href="building-slow-window.html"><b>A train ride that asks nothing of you</b></a><span class="row-end">Dec 2026</span></li>
+      </ul>
+    </nav>
+  </body>
+</html>
