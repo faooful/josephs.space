@@ -356,14 +356,77 @@
 	let vh = view.clientHeight;
 	const small = () => vw <= 640;
 	const fitK = () => Math.min(vw / (WORLD.w + 80), vh / (WORLD.h + 80));
-	const minK = () => Math.min(fitK() * 0.85, 0.6);
 	const maxK = 2.6;
+	const fitPad = () => Math.min(small() ? 24 : 40, vw / 8, vh / 8);
+	const panPad = () => Math.min(small() ? 28 : 48, vw / 8, vh / 8);
+
+	function growBox(box, x0, y0, x1, y1) {
+		box.minX = Math.min(box.minX, x0);
+		box.minY = Math.min(box.minY, y0);
+		box.maxX = Math.max(box.maxX, x1);
+		box.maxY = Math.max(box.maxY, y1);
+	}
+
+	function addLabelBox(box, node, x, y, anchor, size) {
+		const text = (node && node.textContent) || '';
+		const w = Math.max(size, text.length * size * 0.62);
+		const h = size * 1.25;
+		let x0 = x;
+		if (anchor === 'middle') {
+			x0 = x - w / 2;
+		} else if (anchor === 'end') {
+			x0 = x - w;
+		}
+		growBox(box, x0, y - h / 2, x0 + w, y + h / 2);
+		try {
+			const drawn = node.getBBox();
+			if (drawn.width > 0 && drawn.height > 0) {
+				growBox(box, drawn.x, drawn.y, drawn.x + drawn.width, drawn.y + drawn.height);
+			}
+		} catch (e) {
+			// getBBox can fail while the map is hidden; the estimate above still holds
+		}
+	}
+
+	// Stations, labels, the hub and the line ends: the drawn map, not the backdrop grid.
+	function measureContent() {
+		const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+		const addMark = (x, y, r) => growBox(box, x - r, y - r, x + r, y + r);
+		stationEls.forEach((item) => {
+			addMark(item.x, item.y, 20);
+			const [, , dx, dy, anchor] = item.st.place;
+			addLabelBox(box, item.label, item.x + dx, item.y + dy, anchor, item.st.soon ? 13 : 14);
+		});
+		decoItems.forEach((item) => {
+			addMark(item.x, item.y, 18);
+			addLabelBox(box, item.label, item.x + 22, item.y, 'start', 13);
+		});
+		addMark(HUB[0], HUB[1], 30);
+		addLabelBox(box, hubName, HUB[0] + 30, HUB[1] + 32, 'start', 16);
+		addLabelBox(box, hubRole, HUB[0] + 30, HUB[1] + 52, 'start', 13);
+		for (const key in LINES) {
+			const spec = LINES[key];
+			(spec.route || []).concat(...(spec.stubs || [])).forEach(([x, y]) => addMark(x, y, 14));
+		}
+		const pad = 12;
+		box.minX -= pad;
+		box.minY -= pad;
+		box.maxX += pad;
+		box.maxY += pad;
+		box.w = Math.max(1, box.maxX - box.minX);
+		box.h = Math.max(1, box.maxY - box.minY);
+		return box;
+	}
+
+	const content = measureContent();
+	// Fit the whole map in the viewport with a little air, so zooming out never leaves a tiny map in empty canvas.
+	const minK = () => Math.min((vw - fitPad() * 2) / content.w, (vh - fitPad() * 2) / content.h);
 
 	function restView() {
 		if (small()) {
-			return { k: 1, cx: 845, cy: 420 };
+			return { k: Math.max(1, minK()), cx: 845, cy: 420 };
 		}
-		return { k: Math.min(1.3, fitK() * 1.15), cx: 770, cy: 430 };
+		return { k: Math.max(minK(), Math.min(1.3, fitK() * 1.15)), cx: 770, cy: 430 };
 	}
 
 	function setCam(k, cx, cy) {
@@ -373,12 +436,24 @@
 		applyCam();
 	}
 
+	function clampAxis(t, viewSize, minW, maxW) {
+		const pad = panPad();
+		const start = minW * cam.k;
+		const end = maxW * cam.k;
+		const size = end - start;
+		if (size + pad * 2 <= viewSize) {
+			return Math.min(viewSize - pad - end, Math.max(pad - start, t));
+		}
+		if (size <= viewSize) {
+			return Math.min(viewSize - end, Math.max(-start, t));
+		}
+		// Zoomed in: an outermost station or label can sit at the center, and no further.
+		return Math.min(viewSize / 2 - start, Math.max(viewSize / 2 - end, t));
+	}
+
 	function clampCam() {
-		const margin = 120;
-		const w = WORLD.w * cam.k;
-		const h = WORLD.h * cam.k;
-		cam.tx = Math.min(vw - margin, Math.max(margin - w, cam.tx));
-		cam.ty = Math.min(vh - margin, Math.max(margin - h, cam.ty));
+		cam.tx = clampAxis(cam.tx, vw, content.minX, content.maxX);
+		cam.ty = clampAxis(cam.ty, vh, content.minY, content.maxY);
 	}
 
 	function drawCam() {
@@ -387,6 +462,14 @@
 	}
 
 	function applyCam() {
+		const nextK = Math.min(maxK, Math.max(minK(), cam.k));
+		if (nextK !== cam.k) {
+			const cx = (vw / 2 - cam.tx) / cam.k;
+			const cy = (vh / 2 - cam.ty) / cam.k;
+			cam.k = nextK;
+			cam.tx = vw / 2 - cx * cam.k;
+			cam.ty = vh / 2 - cy * cam.k;
+		}
 		clampCam();
 		drawCam();
 		svg.classList.toggle('is-far', cam.k < 0.62);
@@ -1920,7 +2003,7 @@
 		const cy = (vh / 2 - cam.ty) / cam.k;
 		vw = view.clientWidth;
 		vh = view.clientHeight;
-		setCam(cam.k, cx, cy);
+		setCam(Math.min(maxK, Math.max(minK(), cam.k)), cx, cy);
 		relayTrack();
 	}
 	window.addEventListener('resize', resized);
@@ -1985,5 +2068,5 @@
 	}
 
 	// test hook: a read-only view of state for the checks in the PR package
-	window.__metro = { cam, cursor, stations: stationEls, open: (id) => openStation(id === 'hub' ? hubItem : stationEls.get(id)), go, page: () => cur, endIntro, restView, intro, trains };
+	window.__metro = { cam, cursor, stations: stationEls, open: (id) => openStation(id === 'hub' ? hubItem : stationEls.get(id)), go, page: () => cur, endIntro, restView, intro, trains, minK, maxK, content, zoomAt, clampCam };
 });
