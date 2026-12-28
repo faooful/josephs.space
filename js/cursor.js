@@ -42,7 +42,7 @@
 			range.selectNodeContents(words.currentNode);
 			[...range.getClientRects()].forEach(add);
 		}
-		host.querySelectorAll('img:not(.cover-pic), video:not(.cover-pic), button, .action, .cover-icon, .site-bar, .mp-head').forEach((n) => add(n.getBoundingClientRect()));
+		host.querySelectorAll('img:not(.cover-pic), video:not(.cover-pic), button, .action, .site-bar, .mp-head').forEach((n) => add(n.getBoundingClientRect()));
 		return rects;
 	}
 

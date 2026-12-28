@@ -5,4 +5,4 @@
 2026-12-26: Every project is a picture card, on Home (the first six) and on Projects (all 18); no plain project rows. The old case studies index (projects/projects.html) and its "All case studies" links are gone; the case studies themselves stay.
 2026-12-26: All writing is listed the same way: a title and a month. A note carries a small "Note" label and a short title in its own words, and opens in place (replaces "a note shows whole").
 2026-12-26: The Online cursor is on the Site pages as well as the map. It belongs to the page and scrolls with it.
-2026-12-28: Each project card gets a small inline SVG icon for that project. The top bar links to LinkedIn and GitHub in place of the section links.
+2026-12-28: Each section heading gets a small inline SVG icon. The top bar links to LinkedIn and GitHub in place of the section links.
