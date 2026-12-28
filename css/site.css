@@ -150,8 +150,35 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 .cover--top .cover-pic { object-position: 50% 0; }
 .cover--low .cover-pic { height: calc(100% - 96px); inset: 16px 0 auto; object-position: 50% 100%; }
 .cover--fit .cover-pic { object-fit: contain; }
-.cover a { color: inherit; font-size: 18px; font-weight: 600; left: 20px; letter-spacing: -0.01em; line-height: 1.3; position: absolute; text-decoration: none; top: 16px; z-index: 2; }
-.cover a::after { inset: -16px -400px -400px -20px; } /* past the card's edges, which clip it */
+.cover-icon {
+	align-items: center;
+	background: color-mix(in srgb, var(--cover-text) 16%, transparent);
+	border-radius: 10px;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cover-text) 18%, transparent);
+	color: var(--cover-text);
+	display: flex;
+	height: 32px;
+	justify-content: center;
+	left: 16px;
+	pointer-events: none;
+	position: absolute;
+	top: 14px;
+	transition: background-color 180ms ease, transform 180ms ease;
+	width: 32px;
+	z-index: 2;
+}
+.cover-icon svg { display: block; height: 20px; width: 20px; }
+.cover:hover .cover-icon,
+.cover:focus-within .cover-icon {
+	background: color-mix(in srgb, var(--cover-text) 24%, transparent);
+	transform: rotate(-7deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+	.cover:hover .cover-icon,
+	.cover:focus-within .cover-icon { transform: none; }
+}
+.cover a { color: inherit; font-size: 18px; font-weight: 600; left: 56px; letter-spacing: -0.01em; line-height: 1.3; position: absolute; right: 16px; text-decoration: none; top: 18px; z-index: 2; }
+.cover a::after { inset: -18px -400px -400px -56px; } /* past the card's edges, which clip it */
 .cover-foot { bottom: 16px; left: 20px; pointer-events: none; position: absolute; right: 20px; z-index: 2; }
 .cover .ml-meta { display: block; font-size: 15px; font-weight: 400; line-height: 1.45; text-wrap: pretty; }
 /* what the project does when you open it: Play, Watch or View */
@@ -208,7 +235,9 @@ html[data-view="map"] .site-cursor { display: none; }
 	html[data-page="home"] .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	html[data-page="home"] .cover { height: 208px; }
 	html[data-page="home"] .cover .ml-meta { display: none; }
-	html[data-page="home"] .cover a { font-size: 16px; left: 16px; }
+	html[data-page="home"] .cover-icon { border-radius: 9px; height: 28px; left: 12px; top: 12px; width: 28px; }
+	html[data-page="home"] .cover-icon svg { height: 18px; width: 18px; }
+	html[data-page="home"] .cover a { font-size: 16px; left: 46px; right: 12px; top: 16px; }
 	html[data-page="home"] .cover-foot { bottom: 12px; left: 12px; right: 12px; }
 	html[data-page="home"] .cover::before { background: linear-gradient(var(--cover) 0, transparent 96px, transparent calc(100% - 96px), var(--cover)); }
 	.row--said { display: grid; gap: 0 16px; grid-template-columns: minmax(0, 1fr) auto; }
