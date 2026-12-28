@@ -4,7 +4,7 @@ Joseph Korol's site, served by GitHub Pages from `master`. Plain HTML, CSS and J
 
 ## Site and Map
 
-`index.html` has two views, switched on the right of the top bar: Site, a normal page, and Map, the metro map. New visitors get Site; the last choice is remembered in the browser. `/#site` and `/#map` link straight to one.
+`index.html` has two views, switched on the right of the top bar: Map, the metro map, and Site, a normal page. New visitors get Map; the last choice is remembered in the browser. `/#map` and `/#site` link straight to one.
 
 In Site, `index.html` holds three pages: Home (the bio, the project cards, then work case studies and writing as rows; the hat links to it), Projects (`/#projects`, every project as a picture card, of which Home shows the first six: the rest have `cover--more`; `data-page="home projects"` puts a section on both) and Work (`/#work`, the case studies with a line on each). Writing is its own page, with the notes in it. The left of the bar links to LinkedIn and GitHub.
 

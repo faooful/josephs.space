@@ -7,3 +7,4 @@
 2026-12-26: The Online cursor is on the Site pages as well as the map. It belongs to the page and scrolls with it.
 2026-12-28: Each section heading gets a small inline SVG icon. The top bar links to LinkedIn and GitHub in place of the section links.
 2026-12-28: The section icons are small coloured drawings: stacked blocks, a folder with a star, an open journal, and a pinned note.
+2026-12-28: Home opens on the Map. The toggle reads Map then Site. A saved choice, or `#map` and `#site`, still wins.
