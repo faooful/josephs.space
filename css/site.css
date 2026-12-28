@@ -92,7 +92,7 @@ html[data-page="home"] .rows .ml-meta { display: none; }
 html[data-page="home"] h2.page-title { color: var(--site-soft); font: 500 16px 'Inter', sans-serif !important; letter-spacing: 0; margin-bottom: 16px !important; }
 .home-page h2.section-title,
 h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', sans-serif !important; margin: 0 0 8px !important; }
-/* a small drawn mark beside each section heading, in the heading's own colour */
+/* a small coloured drawing beside each section heading */
 .home-page h2.page-title,
 .home-page h2.section-title,
 .writing-index-page .writing-hero h1 {
@@ -101,12 +101,13 @@ h2.section-title { color: var(--site-soft) !important; font: 500 16px 'Inter', s
 	gap: 8px;
 }
 .section-icon {
-	color: inherit;
+	color: var(--site-text);
 	display: inline-flex;
 	flex: none;
-	transform: rotate(-8deg);
+	transform: rotate(-4deg);
 }
-.section-icon svg { display: block; height: 1.2em; width: 1.2em; }
+.writing-index-page .section-icon { color: var(--site-text); }
+.section-icon svg { display: block; height: 24px; width: 24px; }
 .home-page .bio-copy p { color: var(--site-text); font-size: 17px; font-weight: 400; line-height: 1.6; margin: 0 0 16px; max-width: 60ch; text-wrap: pretty; }
 .bio-copy a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 
