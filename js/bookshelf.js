@@ -4,33 +4,27 @@
 	'use strict';
 
 	const BOOKS = [
-		{ title: 'The 7 1/2 Deaths of Evelyn Hardcastle', author: 'Stuart Turton', spineAuthor: 'Turton', cover: 'https://m.media-amazon.com/images/I/41X5x++M6kL._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 248, w: 34, spine: '#3d4a63', ink: '#f3eee4' },
-		{ title: 'White Teeth', author: 'Zadie Smith', spineAuthor: 'Smith', cover: 'https://m.media-amazon.com/images/I/51Zr1BI2GWL._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 214, w: 30, spine: '#8a4b3a', ink: '#f7efe6' },
-		{ title: 'Dark Matter', author: 'Blake Crouch', spineAuthor: 'Crouch', cover: 'https://m.media-amazon.com/images/I/51fDx4iZb8L._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 236, w: 32, spine: '#1f2a33', ink: '#e8eef2' },
-		{ title: 'This is Going to Hurt', author: 'Adam Kay', spineAuthor: 'Kay', cover: 'https://m.media-amazon.com/images/I/41myGXwju9L._SY445_SX342_.jpg', status: 'Read', genre: 'nonfiction', h: 228, w: 32, spine: '#c45c4a', ink: '#fff6f1' },
-		{ title: 'The Plot', author: 'Jean Hanff Korelitz', spineAuthor: 'Korelitz', cover: 'https://m.media-amazon.com/images/I/413BX0UWqEL._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 220, w: 30, spine: '#4d5c48', ink: '#eef3ea' },
-		{ title: 'Shoe Dog', author: 'Phil Knight', spineAuthor: 'Knight', cover: 'https://m.media-amazon.com/images/I/41tHhIdXFeL._SY445_SX342_.jpg', status: 'Read', genre: 'nonfiction', h: 242, w: 36, spine: '#c4a15a', ink: '#2a2418' },
-		{ title: 'Exhalation', author: 'Ted Chiang', spineAuthor: 'Chiang', cover: 'https://m.media-amazon.com/images/I/71RUx22ZVuL._SY522_.jpg', status: 'Read', genre: 'fiction', h: 208, w: 28, spine: '#5a6d78', ink: '#f2f6f7' },
-		{ title: 'The Paris Apartment', author: 'Lucy Foley', spineAuthor: 'Foley', cover: 'https://m.media-amazon.com/images/I/51+1WHxa3-L._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 232, w: 32, spine: '#6b4c5a', ink: '#f6eef1' },
-		{ title: 'Mercury Pictures Presents', author: 'Anthony Marra', spineAuthor: 'Marra', cover: 'https://m.media-amazon.com/images/I/81LTBj0GrFL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 244, w: 34, spine: '#b56a3c', ink: '#fff4ea' },
-		{ title: 'Mad Honey', author: 'Jodi Picoult & Jennifer Finney Boylan', spineAuthor: 'Picoult', cover: 'https://m.media-amazon.com/images/I/81ArVR7PF1L._AC_UL640_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 216, w: 30, spine: '#c9a227', ink: '#2b2410' },
-		{ title: 'Sea of Tranquility', author: 'Emily St. John Mandel', spineAuthor: 'Mandel', cover: 'https://m.media-amazon.com/images/I/91vqWjwdHDL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 230, w: 31, spine: '#2f4f5c', ink: '#e7f1f4' },
-		{ title: 'Parable of the Sower', author: 'Octavia E. Butler', spineAuthor: 'Butler', cover: 'https://m.media-amazon.com/images/I/71ZLgz1U1lL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 240, w: 33, spine: '#7a3e2e', ink: '#f8eee8' },
-		{ title: 'Blitzed', author: 'Norman Ohler', spineAuthor: 'Ohler', cover: 'https://m.media-amazon.com/images/I/71draqy6pGL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'nonfiction', h: 210, w: 28, spine: '#3f4a38', ink: '#eef2ea' },
-		{ title: 'Hellhound on his Trail', author: 'Hampton Sides', spineAuthor: 'Sides', cover: 'https://m.media-amazon.com/images/I/811bx2-otgL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'nonfiction', h: 250, w: 36, spine: '#4a3b32', ink: '#f3ebe3' },
-		{ title: 'Black Cake', author: 'Charmaine Wilkerson', spineAuthor: 'Wilkerson', cover: 'https://m.media-amazon.com/images/I/81s971I-ggL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 222, w: 31, spine: '#5c3d4a', ink: '#f6eef1' },
-		{ title: 'Demon Copperhead', author: 'Barbara Kingsolver', spineAuthor: 'Kingsolver', cover: 'https://m.media-amazon.com/images/I/91vbJgMZIeL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 256, w: 38, spine: '#8b3a2a', ink: '#fbeee8' },
-		{ title: 'The Wager', author: 'David Grann', spineAuthor: 'Grann', cover: 'https://m.media-amazon.com/images/I/91lUa7PChXL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'nonfiction', h: 226, w: 32, spine: '#2c4554', ink: '#e8f0f4' },
-		{ title: 'The Heaven and Earth Grocery Store', author: 'James McBride', spineAuthor: 'McBride', cover: 'https://m.media-amazon.com/images/I/81FS3wyevDL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 252, w: 35, spine: '#6a5a3a', ink: '#f6f0e4' },
-		{ title: 'Before the Coffee Gets Cold', author: 'Toshikazu Kawaguchi', spineAuthor: 'Kawaguchi', cover: 'https://m.media-amazon.com/images/I/81XuBDUvMaL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 238, w: 30, spine: '#7a5c48', ink: '#f8f1ea' },
-		{ title: 'The God of the Woods', author: 'Liz Moore', spineAuthor: 'Moore', cover: 'https://m.media-amazon.com/images/I/81gHfeKi+9L._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 234, w: 32, spine: '#355044', ink: '#eaf3ee' },
-		{ title: 'Death of the Author', author: 'Nnedi Okorafor', spineAuthor: 'Okorafor', cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1734381178i/214329001.jpg', status: 'Read', genre: 'fiction', h: 228, w: 31, spine: '#3a3358', ink: '#eeeaf6' }
-	];
-
-	const SHELVES = [
-		{ books: [0, 1, 2, 3, 4, 5], lamp: true, meadow: true },
-		{ books: [6, 7, 8, 9, 10, 11, 12, 13] },
-		{ books: [14, 15, 16, 17, 18, 19, 20], watch: true }
+		{ title: 'The 7 1/2 Deaths of Evelyn Hardcastle', author: 'Stuart Turton', cover: 'https://m.media-amazon.com/images/I/41X5x++M6kL._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 248, w: 30, d: 22, spine: '#5c5854', coverTone: '#8a837a', ink: '#f3efe8' },
+		{ title: 'White Teeth', author: 'Zadie Smith', cover: 'https://m.media-amazon.com/images/I/51Zr1BI2GWL._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 214, w: 26, d: 20, spine: '#6d6560', coverTone: '#948b82', ink: '#f6f1ea' },
+		{ title: 'Dark Matter', author: 'Blake Crouch', cover: 'https://m.media-amazon.com/images/I/51fDx4iZb8L._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 236, w: 28, d: 21, spine: '#4a4e52', coverTone: '#747a7e', ink: '#eef1f3' },
+		{ title: 'This is Going to Hurt', author: 'Adam Kay', cover: 'https://m.media-amazon.com/images/I/41myGXwju9L._SY445_SX342_.jpg', status: 'Read', genre: 'nonfiction', h: 228, w: 28, d: 20, spine: '#6a5854', coverTone: '#948078', ink: '#f6f0ec' },
+		{ title: 'The Plot', author: 'Jean Hanff Korelitz', cover: 'https://m.media-amazon.com/images/I/413BX0UWqEL._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 226, w: 26, d: 20, spine: '#555c54', coverTone: '#7e867c', ink: '#f0f3ee' },
+		{ title: 'Shoe Dog', author: 'Phil Knight', cover: 'https://m.media-amazon.com/images/I/41tHhIdXFeL._SY445_SX342_.jpg', status: 'Read', genre: 'nonfiction', h: 240, w: 32, d: 23, spine: '#6e6758', coverTone: '#968c78', ink: '#f5f1e6' },
+		{ title: 'Exhalation', author: 'Ted Chiang', cover: 'https://m.media-amazon.com/images/I/71RUx22ZVuL._SY522_.jpg', status: 'Read', genre: 'fiction', h: 210, w: 25, d: 19, spine: '#5a6164', coverTone: '#82898c', ink: '#f1f3f4' },
+		{ title: 'The Paris Apartment', author: 'Lucy Foley', cover: 'https://m.media-amazon.com/images/I/51+1WHxa3-L._SY445_SX342_.jpg', status: 'Read', genre: 'fiction', h: 224, w: 28, d: 21, spine: '#64585c', coverTone: '#8c7e82', ink: '#f4eef0' },
+		{ title: 'Mercury Pictures Presents', author: 'Anthony Marra', cover: 'https://m.media-amazon.com/images/I/81LTBj0GrFL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 238, w: 30, d: 22, spine: '#6a5c50', coverTone: '#928272', ink: '#f5f0e8' },
+		{ title: 'Mad Honey', author: 'Jodi Picoult & Jennifer Finney Boylan', cover: 'https://m.media-amazon.com/images/I/81ArVR7PF1L._AC_UL640_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 216, w: 27, d: 20, spine: '#6b6450', coverTone: '#948c72', ink: '#f4f0e4' },
+		{ title: 'Sea of Tranquility', author: 'Emily St. John Mandel', cover: 'https://m.media-amazon.com/images/I/91vqWjwdHDL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 222, w: 27, d: 20, spine: '#4e585c', coverTone: '#768286', ink: '#eef2f3' },
+		{ title: 'Parable of the Sower', author: 'Octavia E. Butler', cover: 'https://m.media-amazon.com/images/I/71ZLgz1U1lL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 234, w: 29, d: 21, spine: '#5e524c', coverTone: '#867870', ink: '#f4eee8' },
+		{ title: 'Blitzed', author: 'Norman Ohler', cover: 'https://m.media-amazon.com/images/I/71draqy6pGL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'nonfiction', h: 212, w: 25, d: 19, spine: '#525850', coverTone: '#7a8278', ink: '#eef1ec' },
+		{ title: 'Hellhound on his Trail', author: 'Hampton Sides', cover: 'https://m.media-amazon.com/images/I/811bx2-otgL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'nonfiction', h: 246, w: 32, d: 23, spine: '#4e4844', coverTone: '#766f6a', ink: '#f2ece6' },
+		{ title: 'Black Cake', author: 'Charmaine Wilkerson', cover: 'https://m.media-amazon.com/images/I/81s971I-ggL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 220, w: 27, d: 20, spine: '#5a5054', coverTone: '#82767a', ink: '#f3eef0' },
+		{ title: 'Demon Copperhead', author: 'Barbara Kingsolver', cover: 'https://m.media-amazon.com/images/I/91vbJgMZIeL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 252, w: 34, d: 24, spine: '#5c4c48', coverTone: '#84726c', ink: '#f5eee8' },
+		{ title: 'The Wager', author: 'David Grann', cover: 'https://m.media-amazon.com/images/I/91lUa7PChXL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'nonfiction', h: 228, w: 28, d: 21, spine: '#4c555a', coverTone: '#748084', ink: '#eef2f4' },
+		{ title: 'The Heaven and Earth Grocery Store', author: 'James McBride', cover: 'https://m.media-amazon.com/images/I/81FS3wyevDL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 244, w: 30, d: 22, spine: '#62584c', coverTone: '#8a7e6e', ink: '#f4f0e6' },
+		{ title: 'Before the Coffee Gets Cold', author: 'Toshikazu Kawaguchi', cover: 'https://m.media-amazon.com/images/I/81XuBDUvMaL._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 230, w: 26, d: 20, spine: '#66584e', coverTone: '#8e7e72', ink: '#f5f0ea' },
+		{ title: 'The God of the Woods', author: 'Liz Moore', cover: 'https://m.media-amazon.com/images/I/81gHfeKi+9L._AC_UY436_FMwebp_QL65_.jpg', status: 'Read', genre: 'fiction', h: 232, w: 28, d: 21, spine: '#4e5850', coverTone: '#76827a', ink: '#eef2ee' },
+		{ title: 'Death of the Author', author: 'Nnedi Okorafor', cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1734381178i/214329001.jpg', status: 'Read', genre: 'fiction', h: 224, w: 27, d: 20, spine: '#54505c', coverTone: '#7c7884', ink: '#f0eef4' }
 	];
 
 	const section = document.getElementById('bookshelf');
@@ -43,19 +37,24 @@
 	const filters = section.querySelectorAll('[data-filter]');
 	let filter = 'all';
 	let lit = false;
-	let aim = 0.26;
-	let dragging = false;
-	let dragMoved = false;
+	let aim = 0.34;
+	let draggingLamp = false;
+	let lampMoved = false;
 	let lastFocus = null;
+	let scroller = null;
+	let scrollDrag = false;
+	let scrollMoved = false;
+	let scrollStartX = 0;
+	let scrollStartLeft = 0;
 
 	function clamp(n, a, b) {
 		return Math.max(a, Math.min(b, n));
 	}
 
 	function setAim(next) {
-		aim = clamp(next, 0.12, 0.88);
+		aim = clamp(next, 0.1, 0.9);
 		caseEl.style.setProperty('--beam-x', (aim * 100).toFixed(2) + '%');
-		caseEl.style.setProperty('--shade-tilt', ((aim - 0.26) * 28).toFixed(2) + 'deg');
+		caseEl.style.setProperty('--shade-tilt', ((aim - 0.34) * 26).toFixed(2) + 'deg');
 	}
 
 	function setLit(on) {
@@ -87,13 +86,20 @@
 		btn.dataset.index = String(index);
 		btn.style.setProperty('--h', book.h + 'px');
 		btn.style.setProperty('--w', book.w + 'px');
+		btn.style.setProperty('--d', book.d + 'px');
 		btn.style.setProperty('--spine', book.spine);
+		btn.style.setProperty('--cover', book.coverTone);
 		btn.style.setProperty('--ink', book.ink);
 		btn.setAttribute('aria-label', book.title + ' by ' + book.author + ', ' + book.status);
-		btn.innerHTML = '<span class="shelf-book-pages" aria-hidden="true"></span><span class="shelf-book-spine"><span class="shelf-book-title"></span><span class="shelf-book-author"></span></span>';
+		btn.innerHTML = '<span class="shelf-book-shadow" aria-hidden="true"></span><span class="shelf-book-body"><span class="shelf-book-spine"><span class="shelf-book-title"></span></span><span class="shelf-book-fore" aria-hidden="true"></span><span class="shelf-book-top" aria-hidden="true"></span></span>';
 		btn.querySelector('.shelf-book-title').textContent = book.title;
-		btn.querySelector('.shelf-book-author').textContent = book.spineAuthor || book.author;
-		btn.addEventListener('click', () => openCard(index, btn));
+		btn.addEventListener('click', (e) => {
+			if (scrollMoved) {
+				e.preventDefault();
+				return;
+			}
+			openCard(index, btn);
+		});
 		return btn;
 	}
 
@@ -108,21 +114,21 @@
 			if (e.button !== 0) {
 				return;
 			}
-			dragging = true;
-			dragMoved = false;
+			draggingLamp = true;
+			lampMoved = false;
 			lamp.setPointerCapture(e.pointerId);
 			caseEl.focus({ preventScroll: true });
 		});
 		lamp.addEventListener('pointermove', (e) => {
-			if (!dragging) {
+			if (!draggingLamp) {
 				return;
 			}
 			const rect = caseEl.getBoundingClientRect();
 			const next = (e.clientX - rect.left) / rect.width;
 			if (Math.abs(next - aim) > 0.012) {
-				dragMoved = true;
+				lampMoved = true;
 			}
-			if (lit || dragMoved) {
+			if (lit || lampMoved) {
 				if (!lit) {
 					setLit(true);
 				}
@@ -130,74 +136,76 @@
 			}
 		});
 		lamp.addEventListener('pointerup', () => {
-			if (!dragging) {
+			if (!draggingLamp) {
 				return;
 			}
-			dragging = false;
-			if (!dragMoved) {
+			draggingLamp = false;
+			if (!lampMoved) {
 				setLit(!lit);
 			}
 		});
 		lamp.addEventListener('pointercancel', () => {
-			dragging = false;
+			draggingLamp = false;
 		});
 		return lamp;
 	}
 
-	function meadowMarkup() {
-		const fig = document.createElement('div');
-		fig.className = 'shelf-meadow';
-		fig.setAttribute('aria-hidden', 'true');
-		fig.innerHTML = '<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>';
-		return fig;
-	}
-
-	function watchMarkup() {
-		const watch = document.createElement('div');
-		watch.className = 'shelf-watch';
-		watch.setAttribute('aria-hidden', 'true');
-		watch.innerHTML = '<span class="shelf-watch-face"></span>';
-		return watch;
-	}
-
-	function bookendMarkup() {
-		const end = document.createElement('div');
-		end.className = 'shelf-bookend';
-		end.setAttribute('aria-hidden', 'true');
-		return end;
-	}
-
-	function renderShelves() {
-		caseEl.replaceChildren();
-		SHELVES.forEach((shelf) => {
-			const row = document.createElement('div');
-			row.className = 'shelf-row';
-			if (shelf.lamp) {
-				row.append(lampMarkup());
+	function bindScroll(row) {
+		row.addEventListener('pointerdown', (e) => {
+			if (e.button !== 0 || e.target.closest('.shelf-lamp')) {
+				return;
 			}
-			shelf.books.forEach((index) => row.append(bookButton(index)));
-			row.append(bookendMarkup());
-			if (shelf.meadow) {
-				row.append(meadowMarkup());
-			}
-			if (shelf.watch) {
-				row.append(watchMarkup());
-			}
-			const board = document.createElement('div');
-			board.className = 'shelf-board';
-			board.setAttribute('aria-hidden', 'true');
-			const unit = document.createElement('div');
-			unit.className = 'shelf-unit';
-			unit.append(row, board);
-			caseEl.append(unit);
+			scrollDrag = true;
+			scrollMoved = false;
+			scrollStartX = e.clientX;
+			scrollStartLeft = row.scrollLeft;
 		});
+		row.addEventListener('pointermove', (e) => {
+			if (!scrollDrag) {
+				return;
+			}
+			const dx = e.clientX - scrollStartX;
+			if (Math.abs(dx) > 4) {
+				scrollMoved = true;
+				row.setPointerCapture(e.pointerId);
+				row.classList.add('is-dragging');
+			}
+			if (scrollMoved) {
+				row.scrollLeft = scrollStartLeft - dx;
+			}
+		});
+		function endScroll() {
+			scrollDrag = false;
+			row.classList.remove('is-dragging');
+			window.setTimeout(() => {
+				scrollMoved = false;
+			}, 0);
+		}
+		row.addEventListener('pointerup', endScroll);
+		row.addEventListener('pointercancel', endScroll);
+	}
+
+	function renderShelf() {
+		caseEl.replaceChildren();
+		const unit = document.createElement('div');
+		unit.className = 'shelf-unit';
+		scroller = document.createElement('div');
+		scroller.className = 'shelf-scroller';
+		scroller.append(lampMarkup());
+		BOOKS.forEach((_, index) => scroller.append(bookButton(index)));
+		bindScroll(scroller);
+		const board = document.createElement('div');
+		board.className = 'shelf-board';
+		board.setAttribute('aria-hidden', 'true');
+		board.innerHTML = '<span class="shelf-board-top"></span><span class="shelf-board-front"></span>';
+		unit.append(scroller, board);
 		const shade = document.createElement('div');
 		shade.className = 'bookshelf-shade';
 		shade.setAttribute('aria-hidden', 'true');
 		const beam = document.createElement('div');
 		beam.className = 'bookshelf-beam';
 		beam.setAttribute('aria-hidden', 'true');
-		caseEl.append(shade, beam);
+		caseEl.append(unit, shade, beam);
 		setAim(aim);
 		applyFilter();
 	}
@@ -205,7 +213,7 @@
 	const card = document.createElement('div');
 	card.className = 'book-card';
 	card.hidden = true;
-	card.innerHTML = '<div class="book-card-backdrop" data-close-card></div><article class="book-card-panel" role="dialog" aria-modal="true" aria-labelledby="book-card-title"><button type="button" class="book-card-close" data-close-card>Close</button><div class="book-card-cover"><img alt=""><div class="book-card-fallback" hidden><strong></strong><span></span></div></div><h3 id="book-card-title"></h3><p class="book-card-author"></p><p class="book-card-status"></p></article>';
+	card.innerHTML = '<div class="book-card-backdrop" data-close-card></div><article class="book-card-panel" role="dialog" aria-modal="true" aria-labelledby="book-card-title"><button type="button" class="book-card-close" data-close-card aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="book-card-cover"><img alt=""><div class="book-card-fallback" hidden><strong></strong><span></span></div></div><div class="book-card-copy"><h3 id="book-card-title"></h3><p class="book-card-author"></p><p class="book-card-status"></p></div></article>';
 	document.body.append(card);
 
 	const coverImg = card.querySelector('img');
@@ -294,5 +302,5 @@
 		caseEl.classList.toggle('is-still', reduceQuery.matches);
 	});
 
-	renderShelves();
+	renderShelf();
 })();
