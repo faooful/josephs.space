@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/metro.css">
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/bookshelf.css">
     <script>
       // Map or Site, before anything paints: a link can ask for one (#map, #site), otherwise the last one chosen, otherwise Map.
       (function () {
@@ -34,6 +35,7 @@
     <script src="js/cursor.js" defer></script>
     <script src="js/notes.js" defer></script>
     <script src="js/metro.js" defer></script>
+    <script src="js/bookshelf.js" defer></script>
   </head>
   <body class="home-page metro-page">
     <a class="skip-link" href="#metro-list">Skip to the site as a page</a>
@@ -244,6 +246,44 @@
         <ul>
             <li><span class="ml-title">Notes</span><span class="coming-soon-badge">Coming soon</span></li>
         </ul>
+      </section>
+
+      <section class="bookshelf-section" data-page="home" aria-labelledby="ml-books" id="bookshelf">
+        <div class="bookshelf-head">
+          <h2 class="section-title" id="ml-books"><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="5.2" width="4.1" height="13.4" rx="0.7" fill="#3CB8A8"/><rect x="7.5" y="7.1" width="3.6" height="11.5" rx="0.7" fill="#F0C14A"/><rect x="11.9" y="4.4" width="4.3" height="14.2" rx="0.7" fill="#F07862"/><rect x="17" y="6.4" width="3.8" height="12.2" rx="0.7" fill="#F6D978"/><path d="M2.2 19.4h19.6" stroke="#8A6410" stroke-width="1.45"/></svg></span>Bookshelf</h2>
+          <div class="bookshelf-filters" role="group" aria-label="Filter books">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="fiction" aria-pressed="false">Fiction</button>
+            <button type="button" data-filter="nonfiction" aria-pressed="false">Non-fiction</button>
+          </div>
+        </div>
+        <p class="bookshelf-hint">Tap lamp for light. Drag or use arrow keys to aim.</p>
+        <div class="bookshelf-case" id="bookshelf-case" tabindex="0" aria-label="Bookshelf. Use the left and right arrow keys to aim the lamp."></div>
+        <noscript>
+          <ol class="bookshelf-noscript">
+            <li>The 7 1/2 Deaths of Evelyn Hardcastle by Stuart Turton</li>
+            <li>White Teeth by Zadie Smith</li>
+            <li>Dark Matter by Blake Crouch</li>
+            <li>This is Going to Hurt by Adam Kay</li>
+            <li>The Plot by Jean Hanff Korelitz</li>
+            <li>Shoe Dog by Phil Knight</li>
+            <li>Exhalation by Ted Chiang</li>
+            <li>The Paris Apartment by Lucy Foley</li>
+            <li>Mercury Pictures Presents by Anthony Marra</li>
+            <li>Mad Honey by Jodi Picoult &amp; Jennifer Finney Boylan</li>
+            <li>Sea of Tranquility by Emily St. John Mandel</li>
+            <li>Parable of the Sower by Octavia E. Butler</li>
+            <li>Blitzed by Norman Ohler</li>
+            <li>Hellhound on his Trail by Hampton Sides</li>
+            <li>Black Cake by Charmaine Wilkerson</li>
+            <li>Demon Copperhead by Barbara Kingsolver</li>
+            <li>The Wager by David Grann</li>
+            <li>The Heaven and Earth Grocery Store by James McBride</li>
+            <li>Before the Coffee Gets Cold by Toshikazu Kawaguchi</li>
+            <li>The God of the Woods by Liz Moore</li>
+            <li>Death of the Author by Nnedi Okorafor</li>
+          </ol>
+        </noscript>
       </section>
 
       <footer class="home-footer" aria-label="Contact links">
