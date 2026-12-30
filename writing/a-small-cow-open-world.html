@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>I gave a small cow an open world, then took it away - Joseph Korol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" href="../img/favicon-32x32.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/project-style.css?v=redesign">
+    <link rel="stylesheet" href="../css/site.css">
+    <script src="../js/cursor.js" defer></script>
+  </head>
+  <body class="writing-page">
+    <div class="site-bar">
+      <a class="site-hat" href="../" aria-label="Joseph Korol, home"><img src="../img/hat.png" width="28" height="28" alt=""></a>
+      <nav class="site-nav" aria-label="Profiles">
+        <a href="https://www.linkedin.com/in/-jmw-/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/faooful" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="view-toggle" aria-label="View">
+        <a href="../#map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 13V6a3 3 0 0 1 3-3h1M13 3v7a3 3 0 0 1-3 3H9"/><circle cx="13" cy="3" r="1"/><circle cx="3" cy="13" r="1"/></svg>Map</a>
+        <a href="../#site" aria-current="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Site</a>
+      </nav>
+    </div>
+
+    <div class="container">
+      <header class="writing-hero">
+        <p class="writing-kicker">Dec 30, 2026 · 8 min read</p>
+        <h1>I gave a small cow an open world, then took it away.</h1>
+      </header>
+
+      <main>
+        <section>
+          <div class="section-col1">
+            <h2>The game</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>I’ve been making a little browser game called Udderworld. Claude, the AI, does the building, and I play it and say what needs to change. You play a small cow in a very large wizard’s hat, and underneath your village there’s a dungeon with twelve floors. You fight your way down, finding better weapons, armour and spells as you go. The last boss, right at the bottom, is a lich, which is a sort of undead wizard.</p>
+            <p>I wrote about <a href="a-small-cow.html">how it got started</a> a few days ago. It was already fun by then, but once you’d beaten the lich there wasn’t much left to do. So I tried adding an open world, a big outdoor place you could wander around after finishing the dungeon. This is about how that went, and why I’m taking it out again.</p>
+            <p>The idea came from another game. There’s a custom map for Warcraft 3 called <a href="https://www.hiveworkshop.com/threads/the-black-road-v1-39g.322223/" target="_blank" rel="noopener noreferrer">The Black Road</a>, which is a whole adventure game that somebody built inside the original one. You pick a hero and fight your way across ancient Greece, and when you finally beat Hades, the god of the underworld, there turns out to be a lot more to do. I’d already borrowed one part of it, where bosses drop materials that you can turn into powerful items called relics. This time I wanted the big world as well.</p>
+            <p>So I asked Claude to take me through all of it and work out what kept people playing. Then I asked for a plan for our own version, with a map, names and rewards, partly so there’d be something to show in a blog post later. That did turn out to be useful, though this isn’t the post I had in mind.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>The map</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The new world was called the Udderlands. You’d walk out into it once you’d beaten the lich, and the map took three goes to get right.</p>
+            <p>The first one was an island with eight regions on it. It looked nice, but each region was its own separate patch, and nothing about one affected the next. The second had proper rivers and cliffs, but it wrapped everything round one enormous hill in the middle, so it felt like you were just doing a lap.</p>
+            <figure class="writing-figure" style="margin-bottom: 24px !important;">
+              <figcaption>The first two maps. One was separate patches and the other was a lap.</figcaption>
+              <img src="../img/writing/udderworld/first-two-maps.webp" width="1720" height="1092" alt="Two painted maps side by side. On the left, a round island split into eight coloured regions. On the right, the same regions in a ring round a large wooded hill." loading="lazy" style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p>The third put the village near the middle of the coast, shrank the hill and let the roads branch and cross. You’d go west, then east, then west again, and keep passing through places you already knew. That one felt much more natural, and it’s the one we built from.</p>
+            <figure class="writing-figure">
+              <figcaption>The third map, which I liked. You start in Hollowmere, the village at the bottom, and the numbers show the order you’d go in.</figcaption>
+              <img src="../img/writing/udderworld/the-udderlands.webp" width="1600" height="2060" alt="The final map of the Udderlands, with the village of Hollowmere on the south coast and a white road branching out to eight numbered regions." loading="lazy" style="display: block; width: 100%; height: auto;">
+            </figure>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>The plan</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The story was about lost cows. A great bell used to call every herd home at dusk, along a bright white road called the Milky Way. Then a thief called the Rustler broke the bell and hung a piece of it on the leader of each herd, and they all forgot the way back. You’d set out from the village, bring the herds home one at a time, and light the road up again as you went. Each yellow bell on the map is a lost herd.</p>
+            <p>There were eight regions, and each had its own landscape and one big boss fight:</p>
+            <ol style="margin: 0 0 24px; padding-left: 24px;">
+              <li style="margin-bottom: 8px;"><strong>Buttercup Downs</strong> has golden hills and tall grass that rustles. The boss is a hill that stands up and turns out to be a cow.</li>
+              <li style="margin-bottom: 8px;"><strong>The Curdling Fen</strong> is full of sour pools that thicken round your hooves, and a toad as big as a barn lives in it.</li>
+              <li style="margin-bottom: 8px;"><strong>Wheyfall Gorge</strong> has waterfalls, rope bridges and a stone giant called The Big Cheese, who curls up and rolls at you.</li>
+              <li style="margin-bottom: 8px;"><strong>Moorlow</strong> is a purple heath where a black hound hides in the mist.</li>
+              <li style="margin-bottom: 8px;"><strong>The Salt Lick</strong> is the bed of a dried-up lake. Its glass scorpion splits into three, and only the real one has a shadow.</li>
+              <li style="margin-bottom: 8px;"><strong>The High Coos</strong> is snow and mountains, with a boss who is more or less a blizzard with horns.</li>
+              <li style="margin-bottom: 8px;"><strong>The Oxbow</strong> has pink blossom along a winding river, and a giant moth that feeds on a sleeping cow’s dreams.</li>
+              <li style="margin-bottom: 8px;"><strong>The Stockyard</strong> is all fences and empty pens, patrolled by an iron cage that walks.</li>
+            </ol>
+            <figure class="writing-figure" style="margin-bottom: 24px !important;">
+              <figcaption>Six of the eight bosses, once they were built. I’d asked for them not to all be cows.</figcaption>
+              <img src="../img/writing/udderworld/bosses.webp" width="1720" height="796" alt="Six bosses from the game: a huge toad, a rolling cheese-like stone giant, a horned black hound, three glass scorpions, a snow-covered cow and a walking iron cage." loading="lazy" style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p>The regions were meant to depend on each other too. A flame from the Gorge would light the fires in the High Coos, and breaking a dam late in the story would fill the Salt Lick back up with water.</p>
+            <p>The part I was really worried about was keeping it difficult. Your cow gets stronger all the way down the dungeon, so by the time you’ve beaten the lich it’s very powerful, and there were eight more regions to go. The plan was that gaining levels would matter less as you went on, and what you were wearing would matter more. If you found a hat you liked, you could take it to the village blacksmith and have it made stronger, using a metal that bosses drop.</p>
+            <figure class="writing-figure">
+              <figcaption>At the blacksmith’s anvil, bringing an old hat back up to strength.</figcaption>
+              <img src="../img/writing/udderworld/the-anvil.webp" width="850" height="506" alt="The anvil menu, listing worn and carried gear on the left and a wizard’s hat called the Crown of the Mossway on the right, with a button that says Make it strong again." loading="lazy" style="display: block; width: 100%; height: auto;">
+            </figure>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Building it</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>I asked for just the first region, Buttercup Downs, to see if the idea worked. I played it that night, said to build the rest, and went to bed. Claude carried on through the night, and by the morning every region was there, with its own creatures and its own boss.</p>
+            <figure class="writing-figure" style="margin-bottom: 24px !important;">
+              <figcaption>Buttercup Downs after the fight, with its boss in a better mood. The white strip is part of the Milky Way.</figcaption>
+              <img src="../img/writing/udderworld/buttercup-downs.webp" width="1280" height="716" alt="The small cow in its hat meeting a large, round, long-horned cow in a green field, with a stretch of bright white road in the corner." loading="lazy" style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p>There was one clue I read the wrong way round. After playing that first region I was worried that the dungeon was too long by comparison. We use an automated player to test the game, and it needed about twenty minutes for all twelve floors of the dungeon, but only about seven for everything in the new region. So I asked for a surprise on some of the middle floors to break the dungeon up, when it was the outside that needed the help.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Playing it</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>Then I played all the way past the lich and out into the open world, and this is what I wrote afterwards:</p>
+            <blockquote style="border-left: 2px solid currentColor; margin: 0 0 24px; padding-left: 16px;">
+              <p style="margin-bottom: 0;">The open world seems empty and bare and I feel like I’m just going through the motions. I enjoyed it a lot more when I was just doing the dungeon portion.</p>
+            </blockquote>
+            <p>The balance was a problem as well. You’re so powerful by that point that everything else has to keep climbing to match, either through better equipment or bigger numbers, and neither is easy to get right. The few other people who’d tried the game were enjoying the same part I was, which was the beginning.</p>
+            <p>I’d also wanted this to be a fun little thing that I could finish, and I was now making an open-world game.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Back down</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>So the open world is coming out, and the best of it is moving into the dungeon.</p>
+            <p>The floors used to look and play a lot like each other. Now most of them belong to one of the regions, and have its scenery and its creatures. Floor one is Buttercup Downs. Floor five is the Salt Lick, floor seven is the Gorge, and on floor ten you slide across the ice of the High Coos. The first attempt still had dungeon walls round everything and I’d expected it to feel more different, so those floors now sit under an open sky.</p>
+            <figure class="writing-figure" style="margin-bottom: 24px !important;">
+              <figcaption>Floors one and seven, with walls on the left and as they are now on the right.</figcaption>
+              <img src="../img/writing/udderworld/floors-before-after.webp" width="1720" height="705" alt="Floors one and seven, before and after. On the left they are walled rooms surrounded by darkness. On the right the same rooms sit in open countryside with trees." loading="lazy" style="display: block; width: 100%; height: auto;">
+            </figure>
+            <p>The lich is still at the bottom. The six bosses pictured above now guard the way down, each on the floor that matches its region. The blacksmith and the relics stayed too, because they work just as well in a dungeon.</p>
+            <p>One other thing moved. Beating the lich used to let you pick a calling, which is the style of fighting your cow specialises in. You can fight up close, cast spells, shoot from a distance, or lead a small herd that fights for you. That choice now comes halfway down, so you get six floors to enjoy it.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Playing it again</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The open world was supposed to give people a reason to keep playing after the lich. Now there are three ways to play the dungeon instead.</p>
+            <ul style="margin: 0 0 24px; padding-left: 24px;">
+              <li style="margin-bottom: 8px;"><strong>Adventure</strong> is the main game, at your own pace. After the lich you can go down again, with the floors rearranged and everything a bit tougher, or start a new cow who inherits something from the old one.</li>
+              <li style="margin-bottom: 8px;"><strong>Speed run</strong> gives you one life to reach the lich as fast as you can, and it keeps your best times.</li>
+              <li style="margin-bottom: 8px;"><strong>The Daily</strong> is a short run against the clock, with rules that change every day. The idea comes from World of Warcraft, which has timed dungeons with extra rules that rotate. You might only be allowed to use your horns, or there might be meteors landing on you. Everybody’s cow is set to the same strength.</li>
+            </ul>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Where it landed</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>It was four days from asking about The Black Road to taking the open world out of the copy of the game I test on.</p>
+            <p>There are still rough edges. On my last run everything got much easier in the second half, and the lich posed no threat at all, so that part has just been made harder and I need to play it again. Until then, the version at <a href="https://udder.world" target="_blank" rel="noopener noreferrer">udder.world</a> still has the open world in it. It’s behind a password while it’s being tested.</p>
+            <p>I don’t think the open world was wasted. Most of its creatures, bosses and places are in the dungeon now, and the dungeon is better for it. The map isn’t in the game any more, though, so I’m glad I asked for one.</p>
+            <p>The list of things left to do is quite short, and after that it’s finished.</p>
+          </div>
+        </section>
+        <section>
+          <div class="section-col1">
+            <h2>Credits</h2>
+          </div>
+          <div class="section-col2 writing-copy">
+            <p>The Black Road is the reason there was an open world at all, and it’s where the idea for relics came from. The Daily comes from World of Warcraft. Claude drew the maps, wrote the code and came up with most of the names, including The Big Cheese.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="more-writing" aria-labelledby="more-writing">
+      <h2 class="section-title" id="more-writing">More writing</h2>
+      <ul class="rows">
+        <li class="row"><a href="a-small-cow.html"><b>A small cow, a long way down</b></a><span class="row-end">Dec 2026</span></li>
+        <li class="row"><a href="2026-recap.html"><b>2026 was one idea about ten times, and some games</b></a><span class="row-end">Dec 2026</span></li>
+        <li class="row"><a href="growing-seeds-of-invention.html"><b>From 62 inventions to more than 7,000</b></a><span class="row-end">Dec 2026</span></li>
+      </ul>
+    </nav>
+  </body>
+</html>
