@@ -38,7 +38,7 @@
 		datadog: [630, 450, 0, -26, 'middle'], p44: [530, 450, 0, -26, 'middle'], spotify: [440, 450, 0, -26, 'middle'],
 		hologram: [375, 495, -22, 0, 'end'], google: [330, 575, -22, 0, 'end'], slo: [330, 630, -22, 0, 'end'],
 		ubuntu: [450, 710, 0, 28, 'middle'], cell: [530, 710, 0, 28, 'middle'],
-		slowwindow: [726, 402, -26, 0, 'end'], seeds: [726, 354, -26, 0, 'end'], checkdeck: [726, 306, -26, 0, 'end'], keep: [726, 258, -26, 0, 'end'], drift: [726, 210, -26, 0, 'end'],
+		udderworld: [726, 395, -26, 0, 'end'], slowwindow: [726, 358, -26, 0, 'end'], seeds: [726, 321, -26, 0, 'end'], checkdeck: [726, 284, -26, 0, 'end'], keep: [726, 247, -26, 0, 'end'], drift: [726, 210, -26, 0, 'end'],
 		postcards: [820, 210, 0, 28, 'middle'],
 		prmap: [755, 165, -22, 0, 'end'], cli: [830, 130, 0, 28, 'middle'],
 		obs: [900, 130, 14, 28, 'start'], workbench: [1000, 130, 0, -26, 'middle'], signals: [1090, 130, 0, 28, 'middle'],
@@ -50,7 +50,7 @@
 	};
 	const DECO = [{ id: 'next-project', line: 'side', label: 'Next project', place: [1280, 790, 22, 0, 'start'] }];
 	// The few places where waiting passengers would sit on a line or a label.
-	const PAX_SIDE = { slowwindow: [-1, 1], seeds: [-1, 1], checkdeck: [-1, 1], keep: [-1, 1], drift: [-1, 1], cli: [-1, 0], obs: [1, 1], postcards: [0, -1], 'writing-index': [-1, 0], taste: [-1, 0] };
+	const PAX_SIDE = { udderworld: [-1, 1], slowwindow: [-1, 1], seeds: [-1, 1], checkdeck: [-1, 1], keep: [-1, 1], drift: [-1, 1], cli: [-1, 0], obs: [1, 1], postcards: [0, -1], 'writing-index': [-1, 0], taste: [-1, 0] };
 
 	// ---------- the notes feed ----------
 	// The 5 newest notes and an 'All notes' terminus go into the list's Notes section, so they are stations like
