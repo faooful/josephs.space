@@ -41,3 +41,9 @@ Notes are short posts (one to three sentences, with an optional image). They sho
 With no notes, the map's Notes line stays a dashed "coming soon" stub.
 
 How it works: GitHub Pages builds this repo with Jekyll, and `notes/index.json` is a small Jekyll template that lists every `notes/*.md`. `js/notes.js` reads that feed. Two consequences: the repo must not get a `.nojekyll` file, and a local copy served as plain files (for example `python3 -m http.server`) shows no notes, because the template is not filled in. To preview notes locally, run `jekyll serve` in the repo.
+
+## Analytics
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies), and the numbers are at <https://josephs-space.goatcounter.com>. `js/analytics.js` counts page loads, the pages within `index.html` (`/`, `/#projects`, `/#work`, and `/#map` for the map), case studies and stations opened over them (as `/#/case/p44` and so on), notes opened on the Writing page (as `/writing/#2026-12-26-first-play-test` and so on), and clicks on outside links, email, the CV and demos. The case study pages in `projects/` and the old `/notes` page don't load it, because they redirect. Give any other new page `<script src="../js/analytics.js" defer></script>` in its head.
+
+To leave out your own visits, open <https://josephs.space/#toggle-goatcounter> once in each browser you use.
